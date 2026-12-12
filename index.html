@@ -75,7 +75,7 @@ function slash(){
  for(const e of enemies){
   const dx=(e.x+e.w/2)-(player.x+player.w/2),dy=(e.y+e.h/2)-(player.y+player.h/2);
   if(Math.abs(dx)<92&&Math.abs(dy)<62&&Math.sign(dx||attackFace)===attackFace){
-   e.hp=0;e.dead=true;score+=e.mage?20:10;floatingTexts.push({x:e.x+e.w/2,y:e.y-8,text:e.mage?'+20':' +10',life:42,color:'#ffe27a'});
+   e.hp=0;e.dead=true;score+=e.mage?20:10;teamKills[playerTeam]++;floatingTexts.push({x:e.x+e.w/2,y:e.y-8,text:e.mage?'+20':' +10',life:42,color:'#ffe27a'});
    for(let i=0;i<12;i++)particles.push({x:e.x+e.w/2,y:e.y+e.h/2,vx:(Math.random()-.5)*7,vy:-Math.random()*5,life:25});
   }
  }
@@ -164,7 +164,7 @@ if(player.blocking){ctx.save();ctx.globalAlpha=.18;ctx.fillStyle='#ffe58a';ctx.b
 
 // Soft edge vignette makes the bright playfield feel less flat.
 const vignette=ctx.createRadialGradient(640,360,250,640,360,900);vignette.addColorStop(0,"#14243a00");vignette.addColorStop(1,"#14243a55");ctx.fillStyle=vignette;ctx.fillRect(0,0,WORLD_W,WORLD_H);
-if(gameOver){ctx.fillStyle='#14233dcc';ctx.fillRect(0,0,960,540);ctx.fillStyle='white';ctx.textAlign='center';ctx.font='bold 48px system-ui';ctx.fillText('Castle Overrun!',480,245);ctx.font='24px system-ui';ctx.fillText('Press R or Restart to try again',480,292)}
+
 }function update(){
  frame++;
  if(respawnTimer>0){respawnTimer--;if(respawnTimer===0){const left=playerTeam==="ravens";player.x=left?90:1155;player.y=585;player.vx=0;player.vy=0;player.hp=1;player.inv=75;floatingTexts.push({x:player.x+17,y:player.y-18,text:"BACK IN THE FIGHT!",life:55,color:"#fff0a6"});updateHud()}return;}
@@ -199,23 +199,23 @@ if(gameOver){ctx.fillStyle='#14233dcc';ctx.fillRect(0,0,960,540);ctx.fillStyle='
   a.vx+=(Math.max(-2.7,Math.min(2.7,ax*.035))-a.vx)*.08;
   a.vy=Math.min(6,a.vy+.28);
   if((a.y>ty+20||a.vy>2.2)&&frame%(38+allies.indexOf(a)*9)===0)a.vy=-5.2;
-  a.x=Math.max(8,Math.min(960-a.w-8,a.x+a.vx));a.y=Math.max(12,Math.min(520-a.h-12,a.y+a.vy));
+  a.x=Math.max(8,Math.min(WORLD_W-a.w-8,a.x+a.vx));a.y=Math.max(12,Math.min(WORLD_H-a.h-12,a.y+a.vy));
   a.face=a.vx<-.2?-1:1;a.ground=false;a.cooldown--;
-  if(target&&Math.hypot(ax,ay)<62&&a.cooldown<=0){target.hp=0;target.dead=true;score+=10;floatingTexts.push({x:target.x+16,y:target.y-8,text:"TEAM +10",life:32,color:"#a8eaff"});updateHud();a.cooldown=65}
+  if(target&&Math.hypot(ax,ay)<62&&a.cooldown<=0){target.hp=0;target.dead=true;score+=10;teamKills[playerTeam]++;floatingTexts.push({x:target.x+16,y:target.y-8,text:"TEAM +10",life:32,color:"#a8eaff"});updateHud();a.cooldown=65}
  }
  for(const e of enemies){
   const dx=(player.x+player.w/2)-(e.x+e.w/2),dy=(player.y+player.h/2)-(e.y+e.h/2);
   const distance=Math.hypot(dx,dy);e.face=dx<0?-1:1;e.attackCooldown--;
   const desiredX=e.mage&&distance<190?-dx:dx;
-  const speed=e.mage?1.45:1.85+Math.min(wave*.05,.7);
+  const speed=e.mage?1.45:1.85+0;
   e.vx+=(Math.sign(desiredX)*speed-e.vx)*.055;
   e.vy=Math.min(6.5,e.vy+.28);
-  if((dy<-45&&e.vy>0)||(e.y>player.y+65&&frame%Math.max(32,58-wave)===0))e.vy=-5.1;
+  if((dy<-45&&e.vy>0)||(e.y>player.y+65&&frame%48===0))e.vy=-5.1;
   e.x=Math.max(8,Math.min(WORLD_W-e.w-8,e.x+e.vx));e.y=Math.max(12,Math.min(WORLD_H-e.h-12,e.y+e.vy));
   e.ground=false;
   if(e.mage){
    e.shot--;
-   if(e.shot<=0){const sx=e.x+e.w/2,sy=e.y+e.h/2,leadX=dx-player.vx*10,leadY=dy-player.vy*8,length=Math.hypot(leadX,leadY)||1,speedShot=4.1+Math.min(wave*.08,1);shots.push({x:sx,y:sy,sourceX:sx,vx:leadX/length*speedShot,vy:leadY/length*speedShot,life:160});e.shot=Math.max(75,135-wave*2)}
+   if(e.shot<=0){const sx=e.x+e.w/2,sy=e.y+e.h/2,leadX=dx-player.vx*10,leadY=dy-player.vy*8,length=Math.hypot(leadX,leadY)||1,speedShot=4.1+0.5;shots.push({x:sx,y:sy,sourceX:sx,vx:leadX/length*speedShot,vy:leadY/length*speedShot,life:160});e.shot=110}
   }else if(distance<58&&e.attackCooldown<=0){
    if(player.inv===0){if(!isBlockingFrom(e.x+e.w/2)){teamKills[e.team]++;player.hp=0;respawnTimer=65;floatingTexts.push({x:player.x+17,y:player.y-8,text:"KNOCKED OUT",life:38,color:"#ff7777"});updateHud()}else floatingTexts.push({x:player.x+17,y:player.y-8,text:"BLOCKED!",life:30,color:"#ffe27a"})}
    e.attackCooldown=75;
