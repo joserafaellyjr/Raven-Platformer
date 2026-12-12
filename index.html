@@ -29,9 +29,9 @@ const c=document.getElementById('game'),ctx=c.getContext('2d');
 const hpEl=document.getElementById('hp'),scoreEl=document.getElementById('score'),waveEl=document.getElementById('wave'),netEl=document.getElementById('netStatus');
 const MULTIPLAYER_URL='wss://raven-platforms-multiplayer.joserafaellyjr.workers.dev/room?room=main';
 const remotePlayers=new Map();let socket=null;let playerTeam="ravens";
-const keys={};let player,enemies,shots,particles,floatingTexts,score,wave,spawned,gameOver,attackTimer,attackFace,frame,waveBanner;
+const keys={};let player,enemies,allies,shots,particles,floatingTexts,score,wave,spawned,gameOver,attackTimer,attackFace,frame,waveBanner;
 const platforms=[{x:0,y:485,w:960,h:55},{x:120,y:390,w:210,h:18},{x:420,y:320,w:190,h:18},{x:690,y:400,w:170,h:18},{x:350,y:455,w:130,h:16}];
-function reset(){player={x:90,y:420,vx:0,vy:0,w:34,h:54,hp:5,ground:false,face:1,inv:0,crouch:false,blocking:false,team:playerTeam};enemies=[];shots=[];particles=[];floatingTexts=[];score=0;wave=1;spawned=0;gameOver=false;attackTimer=0;attackFace=1;frame=0;waveBanner=100;updateHud()}
+function reset(){player={x:90,y:420,vx:0,vy:0,w:34,h:54,hp:5,ground:false,face:1,inv:0,crouch:false,blocking:false,team:playerTeam};enemies=[];allies=[];for(let i=0;i<3;i++)allies.push({x:35+i*42,y:430,vx:0,vy:0,w:34,h:42,face:1,ground:false,cooldown:30+i*20});shots=[];particles=[];floatingTexts=[];score=0;wave=1;spawned=0;gameOver=false;attackTimer=0;attackFace=1;frame=0;waveBanner=100;updateHud()}
 function updateHud(){hpEl.textContent=player.hp;scoreEl.textContent=score;waveEl.textContent=wave}
 function networkStatus(value){if(netEl)netEl.textContent=value}
 function chooseTeam(team){playerTeam=team;player.team=team;document.getElementById("ravenTeam").classList.toggle("selected",team==="ravens");document.getElementById("falconTeam").classList.toggle("selected",team==="falcons");document.getElementById("teamStatus").textContent=team==="ravens"?"You fight for the Ravens":"You fight for the Falcons";}
@@ -68,7 +68,7 @@ function isBlockingFrom(sourceX){
 }
 function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
 function circle(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
-function spawn(){const mage=Math.random()<.35;enemies.push({x:Math.random()<.5?10:910,y:430,vx:0,vy:0,w:mage?30:34,h:mage?46:50,hp:1,mage,shot:90+Math.random()*70,face:1,ground:false,jumpCooldown:20+Math.random()*30,attackCooldown:25,attackWindup:0,attackTimer:0,stun:0});spawned++}
+function spawn(){const mage=Math.random()<.35;enemies.push({x:Math.random()<.5?10:910,y:430,vx:0,vy:0,w:34,h:46,hp:1,mage,team:playerTeam==="ravens"?"falcons":"ravens",shot:90+Math.random()*70,face:1,ground:false,jumpCooldown:20+Math.random()*30,attackCooldown:25,attackWindup:0,attackTimer:0,stun:0});spawned++}
 function slash(){
  if(attackTimer>0||gameOver)return;
  attackTimer=16;attackFace=player.face;
@@ -92,38 +92,36 @@ c.addEventListener('pointerdown',e=>{
  player.face=clickX>=player.x+player.w/2?1:-1;
  slash();
 });document.getElementById('restart').onclick=reset;
-function drawKnight(x,y){ctx.save();if(player.crouch){ctx.translate(x,y+player.h);ctx.scale(1,.76);ctx.translate(-x,-y-54)}if(player.inv>0&&frame%6<3)ctx.globalAlpha=.45;
-ctx.fillStyle='#17304b55';ctx.beginPath();ctx.ellipse(x+17,y+54,18,5,0,0,Math.PI*2);ctx.fill();
-ctx.fillStyle=player.team==="falcons"?"#dce6ee":"#173b69";ctx.beginPath();ctx.moveTo(x+8,y+22);ctx.lineTo(x+1,y+45);ctx.lineTo(x+12,y+40);ctx.lineTo(x+24,y+47);ctx.lineTo(x+29,y+23);ctx.closePath();ctx.fill();
-ctx.fillStyle='#27364a';ctx.fillRect(x+7,y+43,9,11);ctx.fillRect(x+20,y+43,9,11);ctx.fillStyle='#b9c8d8';ctx.fillRect(x+6,y+39,11,8);ctx.fillRect(x+19,y+39,11,8);
-ctx.fillStyle=player.team==="falcons"?"#8fa9c2":"#557b9f";ctx.beginPath();ctx.moveTo(x+7,y+22);ctx.lineTo(x+27,y+22);ctx.lineTo(x+30,y+42);ctx.lineTo(x+17,y+47);ctx.lineTo(x+4,y+42);ctx.closePath();ctx.fill();ctx.fillStyle='#d8e8f4';ctx.fillRect(x+9,y+24,16,3);ctx.fillStyle='#294b70';ctx.fillRect(x+14,y+28,6,13);ctx.fillStyle='#f1c85b';ctx.fillRect(x+15,y+28,4,4);
-ctx.fillStyle=player.team==="falcons"?"#f5f8fb":"#dbe6ef";ctx.beginPath();ctx.arc(x+17,y+15,14,Math.PI,0);ctx.lineTo(x+30,y+23);ctx.lineTo(x+4,y+23);ctx.closePath();ctx.fill();ctx.fillStyle='#8da7bc';ctx.fillRect(x+4,y+15,26,8);ctx.fillStyle='#263e59';ctx.fillRect(x+8,y+17,18,3);ctx.fillStyle='#f6d46d';ctx.fillRect(x+15,y+17,4,3);ctx.fillStyle='#d7a83d';ctx.beginPath();ctx.moveTo(x+17,y+1);ctx.lineTo(x+22,y+10);ctx.lineTo(x+12,y+10);ctx.closePath();ctx.fill();
-ctx.fillStyle=player.team==="falcons"?"#8cc8e8":"#d6a33e";ctx.beginPath();ctx.moveTo(x+(player.face===1?1:24),y+26);ctx.lineTo(x+(player.face===1?12:35),y+29);ctx.lineTo(x+(player.face===1?11:34),y+43);ctx.lineTo(x+(player.face===1?6:29),y+47);ctx.lineTo(x+(player.face===1?1:24),y+42);ctx.closePath();ctx.fill();ctx.strokeStyle='#fff0b1';ctx.lineWidth=2;ctx.stroke();
-if(player.blocking){ctx.shadowColor='#ffe27a';ctx.shadowBlur=15;ctx.fillStyle='#e6c15b';ctx.strokeStyle='#fff1ad';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x+(player.face===1?36:-2),y+34,12,19,player.face===1?-.18:.18,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#8ba6bd';ctx.fillRect(x+(player.face===1?31:-1),y+27,9,14);ctx.shadowBlur=0}
-if(attackTimer>0){
- ctx.save();ctx.translate(x+17,y+31);ctx.scale(attackFace,1);
- ctx.shadowColor='#ffe66d';ctx.shadowBlur=18;ctx.strokeStyle='#fff3a0';ctx.lineWidth=8;ctx.lineCap='round';
- ctx.beginPath();ctx.arc(25,0,31,-1.12,1.12);ctx.stroke();
- ctx.shadowBlur=4;ctx.strokeStyle='#ffffff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(7,-8);ctx.lineTo(48,0);ctx.stroke();
+function drawKnight(x,y){
+ const team=player.team||playerTeam,face=player.face||1,body=team==="ravens"?"#252936":"#9aa9b8",wing=team==="ravens"?"#41475b":"#d3dce4",beak="#d7a33d";
+ ctx.save();if(player.inv>0&&frame%6<3)ctx.globalAlpha=.45;
+ ctx.fillStyle="#172b3b55";ctx.beginPath();ctx.ellipse(x+17,y+48,18,5,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=body;ctx.beginPath();ctx.moveTo(x+14,y+27);ctx.lineTo(x+(face===1?-7:41),y+36);ctx.lineTo(x+(face===1?1:33),y+43);ctx.lineTo(x+25,y+43);ctx.closePath();ctx.fill();ctx.beginPath();ctx.ellipse(x+18,y+34,17,12,-.12,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=wing;ctx.beginPath();ctx.ellipse(x+17,y+34,12,7,-.35,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(x+25,y+23,9,12,.18,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(x+25,y+13,11,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=beak;ctx.beginPath();ctx.moveTo(x+25+face*7,y+12);ctx.lineTo(x+25+face*18,y+16);ctx.lineTo(x+25+face*7,y+20);ctx.closePath();ctx.fill();
+ circle(x+25+face*3,y+10,2.7,"#fff");circle(x+25+face*3,y+10,1.35,"#172333");
+ ctx.strokeStyle="#c88d3d";ctx.lineWidth=2.5;for(const fx of [12,23]){ctx.beginPath();ctx.moveTo(x+fx,y+43);ctx.lineTo(x+fx,y+49);ctx.lineTo(x+fx+4,y+49);ctx.moveTo(x+fx,y+49);ctx.lineTo(x+fx-3,y+51);ctx.stroke()}
+ if(player.blocking){ctx.strokeStyle="#ffe27a";ctx.lineWidth=3;ctx.shadowColor="#ffe27a";ctx.shadowBlur=12;ctx.beginPath();ctx.arc(x+17,y+32,27,face===1?-.9:Math.PI-.9,face===1?.9:Math.PI+.9);ctx.stroke()}
+ if(attackTimer>0){ctx.strokeStyle="#fff0a0";ctx.lineWidth=5;ctx.shadowColor="#ffe66d";ctx.shadowBlur=14;ctx.beginPath();ctx.arc(x+17+face*15,y+30,20,face===1?-.9:Math.PI-.9,face===1?.9:Math.PI+.9);ctx.stroke()}
  ctx.restore();
- }ctx.restore()}
+}
 function drawEnemy(e){
- ctx.save();ctx.fillStyle='#17233b55';ctx.beginPath();ctx.ellipse(e.x+e.w/2,e.y+e.h+2,17,4,0,0,Math.PI*2);ctx.fill();
- if(e.mage){
-  ctx.fillStyle='#49336e';ctx.beginPath();ctx.moveTo(e.x+3,e.y+15);ctx.lineTo(e.x+e.w/2,e.y-5);ctx.lineTo(e.x+e.w-3,e.y+15);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#b99ae8';ctx.fillRect(e.x+6,e.y+17,18,25);ctx.fillStyle='#e8dcff';ctx.fillRect(e.x+11,e.y+5,9,7);
-  ctx.fillStyle='#3b2c5c';ctx.beginPath();ctx.arc(e.x+15,e.y+17,10,Math.PI,0);ctx.fill();ctx.fillRect(e.x+5,e.y+17,20,5);
-  ctx.fillStyle='#b9f4ff';ctx.shadowColor='#80eaff';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(e.x+30,e.y+27,6,0,Math.PI*2);ctx.fill();
-  if(e.shot<22){ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.fillText('CASTING',e.x+15,e.y-13);ctx.strokeStyle='#ffe6a3';ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x+15,e.y+27,15,-Math.PI/2,-Math.PI/2+(22-e.shot)/22*Math.PI*2);ctx.stroke()}
- }else{
-  ctx.fillStyle=(playerTeam==="ravens"?"#dce6ee":"#273d68");ctx.fillRect(e.x+5,e.y+20,24,25);ctx.fillStyle=(playerTeam==="ravens"?"#d6a33e":"#8cc8e8");ctx.fillRect(e.x+7,e.y+22,20,5);
-  ctx.fillStyle=(playerTeam==="ravens"?"#dce6ed":"#a9c3db");ctx.beginPath();ctx.arc(e.x+17,e.y+12,13,Math.PI,0);ctx.lineTo(e.x+29,e.y+20);ctx.lineTo(e.x+5,e.y+20);ctx.closePath();ctx.fill();
-  ctx.fillStyle=(playerTeam==="ravens"?"#773f35":"#dce6ed");ctx.fillRect(e.x+5,e.y+15,24,6);ctx.fillStyle='#f3cf70';ctx.fillRect(e.x+13,e.y+16,8,3);
-  ctx.fillStyle='#29384d';ctx.fillRect(e.x+7,e.y+43,9,7);ctx.fillRect(e.x+21,e.y+43,9,7);ctx.fillStyle='#d8c28b';ctx.fillRect(e.x+29,e.y+24,5,20);
-  if(e.attackWindup>0){ctx.strokeStyle='#ffdf72';ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x+17,e.y+12,19,-Math.PI/2,-Math.PI/2+(18-e.attackWindup)/18*Math.PI*2);ctx.stroke()}
-  if(e.attackTimer>0){ctx.strokeStyle='#ffe68b';ctx.lineWidth=5;ctx.shadowColor='#ffd45c';ctx.shadowBlur=12;ctx.beginPath();ctx.moveTo(e.x+17,e.y+29);ctx.lineTo(e.x+17+e.face*34,e.y+34);ctx.stroke()}
- }
- ctx.shadowBlur=0;ctx.fillStyle='#402d39';ctx.fillRect(e.x+2,e.y-11,e.w,5);ctx.fillStyle='#73df79';ctx.fillRect(e.x+2,e.y-11,e.w*Math.max(0,e.hp),5);ctx.restore();
+ const raven=e.team==="ravens",body=raven?"#252936":"#a8b7c4",wing=raven?"#41475b":"#dce4eb",beak="#d89b3e",face=e.face||1;
+ ctx.save();ctx.fillStyle="#172b3b55";ctx.beginPath();ctx.ellipse(e.x+e.w/2,e.y+e.h+1,17,4,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(e.x+15,e.y+30,15,11,-.15,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(e.x+8,e.y+29);ctx.lineTo(e.x+(face===1?-9:39),e.y+39);ctx.lineTo(e.x+8,e.y+40);ctx.closePath();ctx.fill();
+ ctx.fillStyle=wing;ctx.beginPath();ctx.ellipse(e.x+14,e.y+30,11,6,-.3,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(e.x+23,e.y+20,8,11,.15,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(e.x+24,e.y+10,9,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=beak;ctx.beginPath();ctx.moveTo(e.x+29,e.y+9);ctx.lineTo(e.x+29+face*10,e.y+13);ctx.lineTo(e.x+29,e.y+16);ctx.closePath();ctx.fill();circle(e.x+26+face*2,e.y+8,2,"#fff");circle(e.x+26+face*2,e.y+8,1,"#182333");
+ ctx.strokeStyle="#c88d3d";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(e.x+12,e.y+39);ctx.lineTo(e.x+12,e.y+45);ctx.lineTo(e.x+17,e.y+45);ctx.moveTo(e.x+23,e.y+39);ctx.lineTo(e.x+23,e.y+45);ctx.lineTo(e.x+27,e.y+45);ctx.stroke();
+ if(e.mage){ctx.shadowColor=raven?"#c59aff":"#8beaff";ctx.shadowBlur=15;circle(e.x+35,e.y+25,6,raven?"#b88cff":"#71dcff");ctx.shadowBlur=0;if(e.shot<22){ctx.fillStyle="#fff";ctx.font="bold 10px system-ui";ctx.textAlign="center";ctx.fillText("CASTING",e.x+16,e.y-10)}}
+ if(!e.mage&&e.attackWindup>0){ctx.strokeStyle="#ffdf72";ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x+17,e.y+18,18,-Math.PI/2,-Math.PI/2+(18-e.attackWindup)/18*Math.PI*2);ctx.stroke()}
+ if(!e.mage&&e.attackTimer>0){ctx.strokeStyle="#ffe68b";ctx.lineWidth=4;ctx.shadowColor="#ffd45c";ctx.shadowBlur=10;ctx.beginPath();ctx.moveTo(e.x+17,e.y+29);ctx.lineTo(e.x+17+face*24,e.y+32);ctx.stroke()}
+ ctx.shadowBlur=0;ctx.fillStyle="#402d39";ctx.fillRect(e.x+2,e.y-9,e.w,4);ctx.fillStyle="#73df79";ctx.fillRect(e.x+2,e.y-9,e.w*Math.max(0,e.hp),4);ctx.restore();
+}
+function drawAlly(a){
+ const old=player,oldAttack=attackTimer;player={...old,x:a.x,y:a.y,face:a.face,team:playerTeam,inv:0,blocking:false};attackTimer=0;drawKnight(a.x,a.y);player=old;attackTimer=oldAttack;
+ ctx.save();ctx.fillStyle="#e9f7ff";ctx.font="bold 10px system-ui";ctx.textAlign="center";ctx.fillText("ALLY",a.x+17,a.y-5);ctx.restore();
 }
 function draw(){ctx.clearRect(0,0,960,540);
 const sky=ctx.createLinearGradient(0,0,0,540);sky.addColorStop(0,'#4aa8ed');sky.addColorStop(.62,'#c7edff');sky.addColorStop(1,'#f8dfaa');ctx.fillStyle=sky;ctx.fillRect(0,0,960,540);
@@ -157,7 +155,7 @@ platforms.forEach((p,i)=>{
  ctx.restore();
  });
 ctx.fillStyle='#594b43';ctx.fillRect(112,260,5,55);ctx.fillStyle='#d94e4e';ctx.beginPath();ctx.moveTo(117,263);ctx.lineTo(150,273);ctx.lineTo(117,284);ctx.fill();ctx.fillStyle='#594b43';ctx.fillRect(840,260,5,55);ctx.fillStyle='#e7bd4d';ctx.beginPath();ctx.moveTo(840,263);ctx.lineTo(873,273);ctx.lineTo(840,284);ctx.fill();
-enemies.forEach(drawEnemy);remotePlayers.forEach(drawRemoteKnight);shots.forEach(s=>{ctx.save();ctx.shadowColor='#b76bff';ctx.shadowBlur=22;ctx.fillStyle='#a76aff';ctx.beginPath();ctx.arc(s.x,s.y,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f4eaff';ctx.beginPath();ctx.arc(s.x-2,s.y-2,3,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#d9b8ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(s.x-s.vx*2,s.y-s.vy*2);ctx.lineTo(s.x-s.vx*5,s.y-s.vy*5);ctx.stroke();ctx.restore()});particles.forEach(p=>{ctx.save();ctx.globalAlpha=Math.max(0,p.life/25);ctx.shadowColor='#ffe36e';ctx.shadowBlur=12;circle(p.x,p.y,3+p.life*.04,'#ffe36e');ctx.restore()});drawKnight(player.x,player.y);
+enemies.forEach(drawEnemy);allies.forEach(drawAlly);remotePlayers.forEach(drawRemoteKnight);shots.forEach(s=>{ctx.save();ctx.shadowColor='#b76bff';ctx.shadowBlur=22;ctx.fillStyle='#a76aff';ctx.beginPath();ctx.arc(s.x,s.y,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f4eaff';ctx.beginPath();ctx.arc(s.x-2,s.y-2,3,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#d9b8ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(s.x-s.vx*2,s.y-s.vy*2);ctx.lineTo(s.x-s.vx*5,s.y-s.vy*5);ctx.stroke();ctx.restore()});particles.forEach(p=>{ctx.save();ctx.globalAlpha=Math.max(0,p.life/25);ctx.shadowColor='#ffe36e';ctx.shadowBlur=12;circle(p.x,p.y,3+p.life*.04,'#ffe36e');ctx.restore()});drawKnight(player.x,player.y);
 floatingTexts.forEach(t=>{ctx.save();ctx.globalAlpha=Math.min(1,t.life/14);ctx.font='900 17px system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#182a42';ctx.fillStyle=t.color;ctx.strokeText(t.text,t.x,t.y);ctx.fillText(t.text,t.x,t.y);ctx.restore()});
 ctx.save();ctx.fillStyle='#14243acc';ctx.fillRect(18,492,300,32);ctx.fillStyle='#e8f1ff';ctx.font='bold 13px system-ui';ctx.textAlign='left';ctx.fillText('SWORD',29,512);ctx.fillStyle='#394c62';ctx.fillRect(91,502,88,10);ctx.fillStyle=attackTimer>0?'#ffd45c':'#77e39a';ctx.fillRect(91,502,88*(1-attackTimer/16),10);ctx.fillStyle=player.blocking?'#ffe27a':'#b8c9dc';ctx.fillText(player.blocking?'BLOCKING':'READY',190,512);ctx.restore();
 if(waveBanner>0&&!gameOver){ctx.save();ctx.globalAlpha=Math.min(1,waveBanner/25);ctx.fillStyle='#172b48cc';ctx.fillRect(370,28,220,48);ctx.fillStyle='#fff0a6';ctx.font='900 25px system-ui';ctx.textAlign='center';ctx.fillText('WAVE '+wave,480,60);ctx.restore()}
@@ -177,6 +175,14 @@ if(gameOver){ctx.fillStyle='#14233dcc';ctx.fillRect(0,0,960,540);ctx.fillStyle='
  if(player.y>560){player.hp--;player.x=70;player.y=350;player.vy=0;player.inv=90;updateHud()}
  if(player.inv>0)player.inv--;if(attackTimer>0)attackTimer--;
  if(spawned<5+wave*2&&frame%Math.max(45,85-wave*3)===0)spawn();
+ for(const a of allies){
+  const offset=allies.indexOf(a)-1,targetX=player.x-48+offset*35,delta=targetX-a.x;
+  a.vx=Math.abs(delta)>12?Math.sign(delta)*2.1:0;a.x=Math.max(0,Math.min(960-a.w,a.x+a.vx));a.face=delta<0?-1:1;
+  if(player.y+player.h<a.y&&a.ground&&Math.abs(delta)<100){a.vy=-9;a.ground=false}
+  a.vy+=.48;a.y+=a.vy;a.ground=false;
+  for(const p of platforms){if(a.vy>=0&&a.y+a.h>=p.y&&a.y+a.h-a.vy<=p.y&&a.x+a.w>p.x&&a.x<p.x+p.w){a.y=p.y-a.h;a.vy=0;a.ground=true}}
+  a.cooldown--;if(a.cooldown<=0){const target=enemies.find(e=>Math.abs(e.x-a.x)<190&&Math.abs(e.y-a.y)<100);if(target){target.hp=0;target.dead=true;score+=target.mage?20:10;floatingTexts.push({x:target.x+16,y:target.y-8,text:"ALLY +10",life:32,color:"#a8eaff"});updateHud()}a.cooldown=75}
+ }
  for(const e of enemies){
   const dx=(player.x+player.w/2)-(e.x+e.w/2),dy=(player.y+player.h/2)-(e.y+e.h/2);
   const distance=Math.abs(dx);e.face=dx<0?-1:1;e.jumpCooldown--;e.attackCooldown--;
