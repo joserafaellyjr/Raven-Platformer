@@ -52,7 +52,7 @@ function connectMultiplayer(){
 }
 function drawRemoteKnight(r){
  const localPlayer=player,localAttack=attackTimer;
- player={...localPlayer,face:r.face<0?-1:1,inv:0,crouch:!!r.crouch};attackTimer=r.attack?12:0;
+ player={...localPlayer,face:r.face<0?-1:1,inv:0,crouch:!!r.crouch,blocking:!!r.blocking};attackTimer=r.attack?12:0;
  drawKnight(r.x,r.y);player=localPlayer;attackTimer=localAttack;
  ctx.save();ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#17324b';ctx.fillStyle='#fff';ctx.strokeText(r.name||'Knight',r.x+17,r.y-15);ctx.fillText(r.name||'Knight',r.x+17,r.y-15);ctx.restore();
 }
