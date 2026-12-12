@@ -38,9 +38,9 @@ const c=document.getElementById('game'),ctx=c.getContext('2d');
 const hpEl=document.getElementById('hp'),scoreEl=document.getElementById('score'),teamScoreEl=document.getElementById('teamScore'),netEl=document.getElementById('netStatus');
 const MULTIPLAYER_URL='wss://raven-platforms-multiplayer.joserafaellyjr.workers.dev/room?room=main';
 const remotePlayers=new Map();let socket=null;let playerTeam="ravens";
-const keys={};let player,enemies,allies,shots,particles,floatingTexts,score,teamKills,respawnTimer,attackTimer,attackFace,frame;
+const keys={};let player,enemies,allies,shots,particles,floatingTexts,score,teamKills,respawnTimer,roundEndTimer,attackTimer,attackFace,frame;
 const WORLD_W=1280,WORLD_H=720; const platforms=[{x:0,y:675,w:1280,h:45},{x:95,y:555,w:250,h:20},{x:935,y:555,w:250,h:20},{x:300,y:445,w:220,h:20},{x:760,y:445,w:220,h:20},{x:515,y:330,w:250,h:20},{x:120,y:270,w:150,h:18},{x:1010,y:270,w:150,h:18}];
-function reset(){player={x:playerTeam==="ravens"?90:1155,y:590,vx:0,vy:0,w:34,h:54,hp:1,ground:false,face:playerTeam==="ravens"?1:-1,inv:0,crouch:false,blocking:false,team:playerTeam};enemies=[];allies=[];const allyLeft=playerTeam==="ravens";for(let i=0;i<10;i++){const col=i%5,row=Math.floor(i/5);allies.push({x:allyLeft?35+col*42:1035+col*42,y:570-row*58,vx:0,vy:0,w:34,h:42,face:allyLeft?1:-1,ground:false,cooldown:18+i*3,attackTimer:0,level:1,xp:0,role:i%3===0?"flanker":i%3===1?"guardian":"hunter"})}const opposingTeam=playerTeam==="ravens"?"falcons":"ravens";for(let i=0;i<10;i++)spawn(opposingTeam);shots=[];particles=[];floatingTexts=[];score=0;teamKills={ravens:0,falcons:0};respawnTimer=0;attackTimer=0;attackFace=1;frame=0;updateHud()}
+function reset(){player={x:playerTeam==="ravens"?90:1155,y:590,vx:0,vy:0,w:34,h:54,hp:1,ground:false,face:playerTeam==="ravens"?1:-1,inv:0,crouch:false,blocking:false,team:playerTeam};enemies=[];allies=[];const allyLeft=playerTeam==="ravens";for(let i=0;i<10;i++){const col=i%5,row=Math.floor(i/5);allies.push({x:allyLeft?35+col*42:1035+col*42,y:570-row*58,vx:0,vy:0,w:34,h:42,face:allyLeft?1:-1,ground:false,cooldown:18+i*3,attackTimer:0,level:1,xp:0,role:i%3===0?"flanker":i%3===1?"guardian":"hunter"})}const opposingTeam=playerTeam==="ravens"?"falcons":"ravens";for(let i=0;i<10;i++)spawn(opposingTeam);shots=[];particles=[];floatingTexts=[];score=0;teamKills={ravens:0,falcons:0};respawnTimer=0;roundEndTimer=0;attackTimer=0;attackFace=1;frame=0;updateHud()}
 function updateHud(){hpEl.textContent=player.hp;scoreEl.textContent=score;teamScoreEl.textContent=teamKills.ravens+"–"+teamKills.falcons}
 function networkStatus(value){if(netEl)netEl.textContent=value}
 function chooseTeam(team){if(playerTeam!==team){playerTeam=team;reset()}player.team=team;document.getElementById("ravenTeam").classList.toggle("selected",team==="ravens");document.getElementById("falconTeam").classList.toggle("selected",team==="falcons");document.getElementById("teamStatus").textContent=team==="ravens"?"You fight for the Ravens":"You fight for the Falcons";}
@@ -193,13 +193,7 @@ const vignette=ctx.createRadialGradient(640,360,250,640,360,900);vignette.addCol
 
 }function update(){
  frame++;
- if(respawnTimer>0){
-  respawnTimer--;
-  if(respawnTimer===0){
-   const left=playerTeam==="ravens";player.x=left?90:1155;player.y=585;player.vx=0;player.vy=0;player.hp=1;player.inv=75;
-   floatingTexts.push({x:player.x+17,y:player.y-18,text:"BACK IN THE FIGHT!",life:55,color:"#fff0a6"});updateHud();
-  }
- }
+ if(roundEndTimer>0){roundEndTimer--;if(roundEndTimer===0)reset();return}
  if(respawnTimer===0){
  player.blocking=!!keys.shift;player.crouch=false;
  let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
@@ -225,7 +219,7 @@ const vignette=ctx.createRadialGradient(640,360,250,640,360,900);vignette.addCol
  if(player.inv>0)player.inv--;if(attackTimer>0)attackTimer--;
  }
  for(const r of remotePlayers.values()){
-  if(r.attackStarted){r.attackStarted=false;const otherTeam=r.team&&r.team!==playerTeam;const rx=r.x+17,ry=r.y+25,px=player.x+17,py=player.y+25;const facing=r.face<0?-1:1;const inFront=(px-rx)*facing>0;if(otherTeam&&respawnTimer===0&&Math.abs(px-rx)<105&&Math.abs(py-ry)<78&&inFront&&player.inv===0){if(!isBlockingFrom(rx)){teamKills[r.team]++;player.hp=0;player.inv=90;respawnTimer=65;floatingTexts.push({x:px,y:py-20,text:"KNOCKED OUT",life:38,color:"#ff7777"});updateHud()}}}
+  if(r.attackStarted){r.attackStarted=false;const otherTeam=r.team&&r.team!==playerTeam;const rx=r.x+17,ry=r.y+25,px=player.x+17,py=player.y+25;const facing=r.face<0?-1:1;const inFront=(px-rx)*facing>0;if(otherTeam&&respawnTimer===0&&Math.abs(px-rx)<105&&Math.abs(py-ry)<78&&inFront&&player.inv===0){if(!isBlockingFrom(rx)){teamKills[r.team]++;player.hp=0;player.inv=90;respawnTimer=1e9;floatingTexts.push({x:px,y:py-20,text:"KNOCKED OUT",life:38,color:"#ff7777"});updateHud()}}}
  }
  // All NPCs are created together in reset(); no delayed reinforcements.
  for(const a of allies){
@@ -276,7 +270,7 @@ const vignette=ctx.createRadialGradient(640,360,250,640,360,900);vignette.addCol
    e.attackTimer=14;
    if(target.kind==="player"){
     if(player.inv===0&&respawnTimer===0){
-     if(!isBlockingFrom(e.x+e.w/2)){teamKills[e.team]++;player.hp=0;player.inv=90;respawnTimer=65;floatingTexts.push({x:player.x+17,y:player.y-8,text:"KNOCKED OUT",life:38,color:"#ff7777"});updateHud()}
+     if(!isBlockingFrom(e.x+e.w/2)){teamKills[e.team]++;player.hp=0;player.inv=90;respawnTimer=1e9;floatingTexts.push({x:player.x+17,y:player.y-8,text:"KNOCKED OUT",life:38,color:"#ff7777"});updateHud()}
      else floatingTexts.push({x:player.x+17,y:player.y-8,text:"BLOCKED!",life:30,color:"#ffe27a"});
     }
    }else{
@@ -287,13 +281,20 @@ const vignette=ctx.createRadialGradient(640,360,250,640,360,900);vignette.addCol
   }
  }
  enemies=enemies.filter(e=>!e.dead);
+ // Elimination round: nobody respawns individually. Reset both armies only when one side is wiped out.
+ if((enemies.length===0)||(allies.length===0&&respawnTimer>0)){
+  roundEndTimer=120;
+  const winningTeam=enemies.length===0?playerTeam:(playerTeam==="ravens"?"falcons":"ravens");
+  floatingTexts.push({x:WORLD_W/2,y:WORLD_H/2,text:winningTeam.toUpperCase()+" WIN!",life:120,color:"#ffe27a"});
+  return;
+ }
  for(const shot of shots){
   shot.x+=shot.vx;shot.y+=shot.vy;shot.life--;
   let hitAlly=null;
   for(const a of allies){if(!a.dead&&Math.abs(shot.x-(a.x+a.w/2))<22&&Math.abs(shot.y-(a.y+a.h/2))<25){hitAlly=a;break}}
   if(hitAlly){hitAlly.dead=true;shot.dead=true;floatingTexts.push({x:hitAlly.x,y:hitAlly.y-8,text:"ALLY DOWN",life:32,color:"#ffb0a0"});continue}
   if(Math.abs(shot.x-(player.x+player.w/2))<23&&Math.abs(shot.y-(player.y+player.h/2))<28&&player.inv===0&&respawnTimer===0){
-   if(!isBlockingFrom(shot.sourceX)){teamKills[shot.team||"falcons"]++;player.hp=0;player.inv=90;respawnTimer=65;floatingTexts.push({x:player.x+17,y:player.y-8,text:"KNOCKED OUT",life:38,color:"#ff7777"});updateHud()}
+   if(!isBlockingFrom(shot.sourceX)){teamKills[shot.team||"falcons"]++;player.hp=0;player.inv=90;respawnTimer=1e9;floatingTexts.push({x:player.x+17,y:player.y-8,text:"KNOCKED OUT",life:38,color:"#ff7777"});updateHud()}
    else floatingTexts.push({x:player.x+17,y:player.y-8,text:"BLOCKED!",life:30,color:"#ffe27a"});
    shot.dead=true;
   }
