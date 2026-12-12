@@ -8,7 +8,11 @@
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#304b78,#101a31 75%);color:#f4f7ff;font-family:system-ui,Arial,sans-serif;display:grid;place-items:center;min-height:100vh}
 #wrap{width:min(100vw,1040px);padding:18px}h1{margin:0;font-size:clamp(25px,4vw,40px);text-shadow:0 3px 0 #182b49}
 #top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-#hud{font-weight:800;background:linear-gradient(135deg,#fff,#dcecff);color:#233957;padding:10px 14px;border:2px solid white;border-radius:15px;box-shadow:0 5px 0 #8da6c4,0 10px 25px #0005}
+#hud{font-weight:900;background:linear-gradient(135deg,#fff,#dcecff);color:#233957;padding:11px 15px;border:2px solid white;border-radius:15px;box-shadow:0 5px 0 #8da6c4,0 10px 25px #0005;display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+#hud span{font-variant-numeric:tabular-nums;color:#173b69}
+h1{letter-spacing:.4px}
+#help{background:linear-gradient(110deg,#192b49,#263f63);border-color:#7896bd}
+canvas{border:5px solid #f7fbff;box-shadow:0 0 0 2px #8db9dc,0 18px 48px #0009}
 canvas{display:block;width:100%;height:auto;border:5px solid #f7fbff;border-radius:18px;background:#8bd5ff;box-shadow:0 16px 40px #0008}
 #help{margin-top:12px;background:#192b49;color:#eaf2ff;border:1px solid #58729c;padding:12px 15px;border-radius:14px;font-size:14px;line-height:1.6;box-shadow:0 8px 20px #0004}
 button{border:0;border-radius:10px;padding:8px 13px;background:#e5a93b;color:#2d2a25;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #a66c20}button:hover{filter:brightness(1.08)}
@@ -119,15 +123,41 @@ function drawEnemy(e){
 }
 function draw(){ctx.clearRect(0,0,960,540);
 const sky=ctx.createLinearGradient(0,0,0,540);sky.addColorStop(0,'#4aa8ed');sky.addColorStop(.62,'#c7edff');sky.addColorStop(1,'#f8dfaa');ctx.fillStyle=sky;ctx.fillRect(0,0,960,540);
+
+// Distant mountains and a grand castle give the arena depth.
+ctx.fillStyle='#77a9a0';ctx.beginPath();ctx.moveTo(0,325);ctx.lineTo(95,205);ctx.lineTo(175,305);ctx.lineTo(285,185);ctx.lineTo(405,322);ctx.lineTo(545,210);ctx.lineTo(675,320);ctx.lineTo(790,190);ctx.lineTo(960,325);ctx.closePath();ctx.fill();
+ctx.fillStyle='#a6c9b8';ctx.beginPath();ctx.moveTo(0,350);ctx.lineTo(170,260);ctx.lineTo(310,350);ctx.lineTo(485,255);ctx.lineTo(650,350);ctx.lineTo(820,250);ctx.lineTo(960,345);ctx.closePath();ctx.fill();
+ctx.fillStyle='#71899a';ctx.fillRect(380,190,200,170);ctx.fillRect(355,225,250,135);
+ctx.fillStyle='#8da4b1';ctx.fillRect(395,165,48,195);ctx.fillRect(515,165,48,195);ctx.fillRect(445,220,70,140);
+ctx.fillStyle='#dce8e8';ctx.fillRect(403,177,32,180);ctx.fillRect(523,177,32,180);ctx.fillRect(453,230,54,125);
+ctx.fillStyle='#526b82';ctx.beginPath();ctx.moveTo(388,168);ctx.lineTo(419,115);ctx.lineTo(450,168);ctx.fill();ctx.beginPath();ctx.moveTo(508,168);ctx.lineTo(539,115);ctx.lineTo(570,168);ctx.fill();ctx.beginPath();ctx.moveTo(438,222);ctx.lineTo(480,160);ctx.lineTo(522,222);ctx.fill();
+ctx.fillStyle='#ffe3a0';for(const wx of [410,530]){ctx.beginPath();ctx.arc(wx,220,8,Math.PI,0);ctx.fillRect(wx-8,220,16,18);ctx.fill()}
+ctx.fillStyle='#425c76';ctx.fillRect(467,275,26,85);
+ctx.fillStyle='#f0c45d';ctx.fillRect(476,287,8,12);
+// Tiny birds drift across the distant sky.
+ctx.strokeStyle='#365b70';ctx.lineWidth=2;for(let i=0;i<3;i++){const bx=(frame*.7+i*170)%1040-30,by=130+(i%2)*30;ctx.beginPath();ctx.moveTo(bx-7,by+3);ctx.quadraticCurveTo(bx,by-5,bx+7,by+3);ctx.stroke()}
 ctx.fillStyle='#8bc9b2';ctx.beginPath();ctx.moveTo(0,365);ctx.quadraticCurveTo(180,245,360,365);ctx.quadraticCurveTo(570,255,760,360);ctx.quadraticCurveTo(870,300,960,350);ctx.lineTo(960,490);ctx.lineTo(0,490);ctx.fill();
 ctx.fillStyle='#ffffffaa';for(let i=0;i<4;i++){let x=((i*255+frame*.18)%1120)-80,y=75+(i%2)*55;ctx.beginPath();ctx.arc(x,y,17,0,Math.PI*2);ctx.arc(x+20,y-8,22,0,Math.PI*2);ctx.arc(x+43,y,16,0,Math.PI*2);ctx.fill()}
 const sun=ctx.createRadialGradient(820,90,8,820,90,62);sun.addColorStop(0,'#fff9c7');sun.addColorStop(1,'#ffd05a00');ctx.fillStyle=sun;ctx.beginPath();ctx.arc(820,90,62,0,Math.PI*2);ctx.fill();circle(820,90,28,'#ffe58a');
 ctx.fillStyle='#9eafbd';ctx.fillRect(0,300,960,155);ctx.fillStyle='#d9e0e2';ctx.fillRect(0,314,960,128);for(let x=12;x<960;x+=48){ctx.fillStyle='#8398a9';ctx.fillRect(x,294,28,28);ctx.fillStyle='#e8eef0';ctx.fillRect(x+4,298,20,12)}
 for(const tx of [24,855]){ctx.fillStyle='#7d91a4';ctx.fillRect(tx,244,82,210);ctx.fillStyle='#dfe7e9';ctx.fillRect(tx+8,254,66,190);ctx.fillStyle='#73899b';ctx.fillRect(tx-8,230,98,24);for(let j=0;j<4;j++)ctx.fillRect(tx+j*25,213,15,20);ctx.fillStyle='#536b80';ctx.fillRect(tx+33,315,16,48);ctx.fillStyle='#6a8294';ctx.fillRect(tx+18,280,12,24);ctx.fillRect(tx+52,280,12,24)}
 ctx.fillStyle='#4e9b52';ctx.fillRect(0,465,960,75);ctx.fillStyle='#78c85e';ctx.fillRect(0,456,960,17);ctx.fillStyle='#b9e77a';for(let x=0;x<960;x+=24)ctx.fillRect(x,457+(x%3)*2,9,3);
-platforms.forEach((p,i)=>{ctx.fillStyle='#514b53';ctx.fillRect(p.x,p.y+5,p.w,p.h);ctx.fillStyle=i%2?'#9b785d':'#a88a6a';ctx.fillRect(p.x,p.y+7,p.w,p.h-7);ctx.fillStyle='#4e9e50';ctx.fillRect(p.x-3,p.y,p.w+6,9);ctx.fillStyle='#a4db69';ctx.fillRect(p.x-3,p.y,p.w+6,3);for(let xx=p.x+13;xx<p.x+p.w-8;xx+=30){ctx.fillStyle='#d2b18a';ctx.fillRect(xx,p.y+12,9,3)}});
+platforms.forEach((p,i)=>{
+ ctx.save();ctx.shadowColor='#243a42';ctx.shadowBlur=9;ctx.shadowOffsetY=5;
+ ctx.fillStyle='#514b53';ctx.fillRect(p.x,p.y+5,p.w,p.h);
+ ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+ const stone=ctx.createLinearGradient(p.x,p.y,p.x,p.y+p.h);stone.addColorStop(0,i%2?'#c49a70':'#c5a47d');stone.addColorStop(1,'#755b4e');
+ ctx.fillStyle=stone;ctx.fillRect(p.x,p.y+7,p.w,p.h-7);
+ ctx.fillStyle='#4e9e50';ctx.fillRect(p.x-3,p.y,p.w+6,9);ctx.fillStyle='#b9ed78';ctx.fillRect(p.x-3,p.y,p.w+6,3);
+ for(let xx=p.x+13;xx<p.x+p.w-8;xx+=30){ctx.fillStyle='#d2b18a';ctx.fillRect(xx,p.y+12,9,3);ctx.fillStyle='#806b5b';ctx.fillRect(xx+12,p.y+19,5,2)}
+ ctx.restore();
+ });
 ctx.fillStyle='#594b43';ctx.fillRect(112,260,5,55);ctx.fillStyle='#d94e4e';ctx.beginPath();ctx.moveTo(117,263);ctx.lineTo(150,273);ctx.lineTo(117,284);ctx.fill();ctx.fillStyle='#594b43';ctx.fillRect(840,260,5,55);ctx.fillStyle='#e7bd4d';ctx.beginPath();ctx.moveTo(840,263);ctx.lineTo(873,273);ctx.lineTo(840,284);ctx.fill();
-enemies.forEach(drawEnemy);remotePlayers.forEach(drawRemoteKnight);shots.forEach(s=>{ctx.save();ctx.shadowColor='#b76bff';ctx.shadowBlur=15;circle(s.x,s.y,8,'#9b62ef');circle(s.x-2,s.y-2,3,'#fff');ctx.restore()});particles.forEach(p=>circle(p.x,p.y,3,'#ffe36e'));drawKnight(player.x,player.y);
+enemies.forEach(drawEnemy);remotePlayers.forEach(drawRemoteKnight);shots.forEach(s=>{ctx.save();ctx.shadowColor='#b76bff';ctx.shadowBlur=22;ctx.fillStyle='#a76aff';ctx.beginPath();ctx.arc(s.x,s.y,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f4eaff';ctx.beginPath();ctx.arc(s.x-2,s.y-2,3,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#d9b8ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(s.x-s.vx*2,s.y-s.vy*2);ctx.lineTo(s.x-s.vx*5,s.y-s.vy*5);ctx.stroke();ctx.restore()});particles.forEach(p=>{ctx.save();ctx.globalAlpha=Math.max(0,p.life/25);ctx.shadowColor='#ffe36e';ctx.shadowBlur=12;circle(p.x,p.y,3+p.life*.04,'#ffe36e');ctx.restore()});drawKnight(player.x,player.y);
+if(player.blocking){ctx.save();ctx.globalAlpha=.18;ctx.fillStyle='#ffe58a';ctx.fillRect(player.face===1?player.x+31:player.x-20,player.y-10,22,player.h+18);ctx.restore()}
+
+// Soft edge vignette makes the bright playfield feel less flat.
+const vignette=ctx.createRadialGradient(480,260,180,480,260,620);vignette.addColorStop(0,'#14243a00');vignette.addColorStop(1,'#14243a55');ctx.fillStyle=vignette;ctx.fillRect(0,0,960,540);
 if(gameOver){ctx.fillStyle='#14233dcc';ctx.fillRect(0,0,960,540);ctx.fillStyle='white';ctx.textAlign='center';ctx.font='bold 48px system-ui';ctx.fillText('Castle Overrun!',480,245);ctx.font='24px system-ui';ctx.fillText('Press R or Restart to try again',480,292)}
 }function update(){
  frame++;if(gameOver)return;
