@@ -5,12 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Raven Platforms</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#b9e8ff;color:#17324b;font-family:system-ui,Arial,sans-serif;display:grid;place-items:center;min-height:100vh}
-#wrap{width:min(100vw,1000px);padding:14px}h1{margin:0 0 8px;font-size:clamp(24px,4vw,38px)}#top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
-#hud{font-weight:700;background:#fff9;padding:8px 12px;border-radius:12px}canvas{display:block;width:100%;height:auto;border:4px solid #fff;border-radius:16px;background:#8bd5ff;box-shadow:0 8px 24px #24506a33}
-#help{margin-top:9px;background:#ffffffc9;padding:10px 13px;border-radius:12px;font-size:14px;line-height:1.5}
-button{border:0;border-radius:10px;padding:8px 13px;background:#244c70;color:white;font-weight:700;cursor:pointer}
-</style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#304b78,#101a31 75%);color:#f4f7ff;font-family:system-ui,Arial,sans-serif;display:grid;place-items:center;min-height:100vh}
+#wrap{width:min(100vw,1040px);padding:18px}h1{margin:0;font-size:clamp(25px,4vw,40px);text-shadow:0 3px 0 #182b49}
+#top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+#hud{font-weight:800;background:linear-gradient(135deg,#fff,#dcecff);color:#233957;padding:10px 14px;border:2px solid white;border-radius:15px;box-shadow:0 5px 0 #8da6c4,0 10px 25px #0005}
+canvas{display:block;width:100%;height:auto;border:5px solid #f7fbff;border-radius:18px;background:#8bd5ff;box-shadow:0 16px 40px #0008}
+#help{margin-top:12px;background:#192b49;color:#eaf2ff;border:1px solid #58729c;padding:12px 15px;border-radius:14px;font-size:14px;line-height:1.6;box-shadow:0 8px 20px #0004}
+button{border:0;border-radius:10px;padding:8px 13px;background:#e5a93b;color:#2d2a25;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #a66c20}button:hover{filter:brightness(1.08)}
+</style></style>
 </head>
 <body><main id="wrap">
 <div id="top"><h1>🐦‍⬛ Raven Platforms</h1><div id="hud">❤ <span id="hp">5</span>　★ <span id="score">0</span>　Wave <span id="wave">1</span> <button id="restart">Restart</button></div></div>
@@ -31,25 +33,32 @@ function slash(){if(attackTimer>0||gameOver)return;attackTimer=18;for(const e of
 function jump(){if(player.ground&&!gameOver){player.vy=-12;player.ground=false}}
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if([' ','arrowup','arrowleft','arrowright'].includes(e.key.toLowerCase()))e.preventDefault();if([' ','w','arrowup'].includes(e.key.toLowerCase()))jump();if(e.key.toLowerCase()==='j')slash();if(gameOver&&e.key.toLowerCase()==='r')reset()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);c.addEventListener('pointerdown',slash);document.getElementById('restart').onclick=reset;
-function drawKnight(x,y){ctx.save();if(player.inv>0&&frame%6<3)ctx.globalAlpha=.5;
-rect(x+7,y+24,22,27,'#315b86');rect(x+5,y+29,7,21,'#d6e2ea');rect(x+22,y+29,7,21,'#d6e2ea');
-rect(x+7,y+48,8,6,'#24384d');rect(x+21,y+48,8,6,'#24384d');
-circle(x+17,y+14,14,'#c9d4dc');rect(x+5,y+11,24,8,'#8fa4b5');rect(x+12,y+3,11,5,'#315b86');rect(x+13,y+14,3,3,'#203b50');rect(x+22,y+14,3,3,'#203b50');
-rect(player.face===1?x+27:x-5,y+28,8,7,'#d9e4eb');if(attackTimer>0){ctx.strokeStyle='#fff36b';ctx.lineWidth=7;ctx.beginPath();ctx.arc(x+17+player.face*28,y+31,25,-1.1,1.1);ctx.stroke()}ctx.restore()}
+function drawKnight(x,y){ctx.save();if(player.inv>0&&frame%6<3)ctx.globalAlpha=.45;
+ctx.fillStyle='#17304b55';ctx.beginPath();ctx.ellipse(x+17,y+54,18,5,0,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#173b69';ctx.beginPath();ctx.moveTo(x+8,y+22);ctx.lineTo(x+1,y+45);ctx.lineTo(x+12,y+40);ctx.lineTo(x+24,y+47);ctx.lineTo(x+29,y+23);ctx.closePath();ctx.fill();
+ctx.fillStyle='#27364a';ctx.fillRect(x+7,y+43,9,11);ctx.fillRect(x+20,y+43,9,11);ctx.fillStyle='#b9c8d8';ctx.fillRect(x+6,y+39,11,8);ctx.fillRect(x+19,y+39,11,8);
+ctx.fillStyle='#557b9f';ctx.beginPath();ctx.moveTo(x+7,y+22);ctx.lineTo(x+27,y+22);ctx.lineTo(x+30,y+42);ctx.lineTo(x+17,y+47);ctx.lineTo(x+4,y+42);ctx.closePath();ctx.fill();ctx.fillStyle='#d8e8f4';ctx.fillRect(x+9,y+24,16,3);ctx.fillStyle='#294b70';ctx.fillRect(x+14,y+28,6,13);ctx.fillStyle='#f1c85b';ctx.fillRect(x+15,y+28,4,4);
+ctx.fillStyle='#dbe6ef';ctx.beginPath();ctx.arc(x+17,y+15,14,Math.PI,0);ctx.lineTo(x+30,y+23);ctx.lineTo(x+4,y+23);ctx.closePath();ctx.fill();ctx.fillStyle='#8da7bc';ctx.fillRect(x+4,y+15,26,8);ctx.fillStyle='#263e59';ctx.fillRect(x+8,y+17,18,3);ctx.fillStyle='#f6d46d';ctx.fillRect(x+15,y+17,4,3);ctx.fillStyle='#d7a83d';ctx.beginPath();ctx.moveTo(x+17,y+1);ctx.lineTo(x+22,y+10);ctx.lineTo(x+12,y+10);ctx.closePath();ctx.fill();
+ctx.fillStyle='#d6a33e';ctx.beginPath();ctx.moveTo(x+(player.face===1?1:24),y+26);ctx.lineTo(x+(player.face===1?12:35),y+29);ctx.lineTo(x+(player.face===1?11:34),y+43);ctx.lineTo(x+(player.face===1?6:29),y+47);ctx.lineTo(x+(player.face===1?1:24),y+42);ctx.closePath();ctx.fill();ctx.strokeStyle='#fff0b1';ctx.lineWidth=2;ctx.stroke();
+if(attackTimer>0){ctx.strokeStyle='#fff7a6';ctx.lineWidth=9;ctx.shadowColor='#ffe66d';ctx.shadowBlur=18;ctx.beginPath();ctx.arc(x+17+player.face*25,y+30,30,-1.05,1.05);ctx.stroke()}ctx.restore()}
+function drawEnemy(e){ctx.save();ctx.fillStyle='#17233b44';ctx.beginPath();ctx.ellipse(e.x+e.w/2,e.y+e.h+2,17,4,0,0,Math.PI*2);ctx.fill();
+if(e.mage){ctx.fillStyle='#49336e';ctx.beginPath();ctx.moveTo(e.x+3,e.y+15);ctx.lineTo(e.x+e.w/2,e.y-5);ctx.lineTo(e.x+e.w-3,e.y+15);ctx.closePath();ctx.fill();ctx.fillStyle='#b99ae8';ctx.fillRect(e.x+6,e.y+17,18,25);ctx.fillStyle='#e8dcff';ctx.fillRect(e.x+11,e.y+5,9,7);ctx.fillStyle='#3b2c5c';ctx.beginPath();ctx.arc(e.x+15,e.y+17,10,Math.PI,0);ctx.fill();ctx.fillRect(e.x+5,e.y+17,20,5);ctx.fillStyle='#b9f4ff';ctx.shadowColor='#80eaff';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(e.x+30,e.y+27,6,0,Math.PI*2);ctx.fill();}
+else{ctx.fillStyle='#793d36';ctx.fillRect(e.x+5,e.y+20,24,25);ctx.fillStyle='#c9d5df';ctx.fillRect(e.x+7,e.y+22,20,5);ctx.fillStyle='#dce6ed';ctx.beginPath();ctx.arc(e.x+17,e.y+12,13,Math.PI,0);ctx.lineTo(e.x+29,e.y+20);ctx.lineTo(e.x+5,e.y+20);ctx.closePath();ctx.fill();ctx.fillStyle='#773f35';ctx.fillRect(e.x+5,e.y+15,24,6);ctx.fillStyle='#f3cf70';ctx.fillRect(e.x+13,e.y+16,8,3);ctx.fillStyle='#29384d';ctx.fillRect(e.x+7,e.y+43,9,7);ctx.fillRect(e.x+21,e.y+43,9,7);ctx.fillStyle='#d8c28b';ctx.fillRect(e.x+29,e.y+24,5,20);}
+ctx.shadowBlur=0;ctx.fillStyle='#402d39';ctx.fillRect(e.x+2,e.y-11,e.w,5);ctx.fillStyle='#73df79';ctx.fillRect(e.x+2,e.y-11,e.w*Math.max(0,e.hp)/(e.mage?2:3),5);ctx.restore()}
 function drawEnemy(e){rect(e.x+7,e.y+19,20,26,e.mage?'#7450a4':'#9b4d3c');circle(e.x+17,e.y+11,12,e.mage?'#d9c7f2':'#d7b8a1');rect(e.x+5,e.y+7,24,6,e.mage?'#56377f':'#6e3a2e');rect(e.x+9,e.y+43,7,6,'#34485c');rect(e.x+21,e.y+43,7,6,'#34485c');if(e.mage)circle(e.x+31,e.y+24,5,'#b4f3ff');else rect(e.x+29,e.y+24,5,18,'#e5d8b0')}
 function draw(){ctx.clearRect(0,0,960,540);
-const sky=ctx.createLinearGradient(0,0,0,540);sky.addColorStop(0,'#65c9ff');sky.addColorStop(1,'#d8f6ff');ctx.fillStyle=sky;ctx.fillRect(0,0,960,540);
-circle(830,85,42,'#ffe77a');for(let i=0;i<5;i++){circle(100+i*190,90+(i%2)*40,22,'#ffffffb0');circle(125+i*190,88+(i%2)*40,28,'#ffffffb0')}
-rect(0,450,960,90,'#82c95c');rect(0,480,960,60,'#5aa64b');
-platforms.forEach((p,i)=>{rect(p.x,p.y,p.w,p.h,'#9b6845');rect(p.x,p.y,p.w,7,'#62b84e');for(let x=p.x+12;x<p.x+p.w-8;x+=26)rect(x,p.y+9,4,5,'#b78355')});
- // castle towers in background
-rect(20,300,75,150,'#e8dfc7');rect(12,285,91,22,'#c7b99b');rect(30,270,14,18,'#b9a987');rect(70,270,14,18,'#b9a987');
-rect(865,300,75,150,'#e8dfc7');rect(857,285,91,22,'#c7b99b');rect(875,270,14,18,'#b9a987');rect(915,270,14,18,'#b9a987');
-enemies.forEach(drawEnemy);shots.forEach(s=>{circle(s.x,s.y,7,'#b66aff');circle(s.x-2,s.y-2,3,'#f2dcff')});
-particles.forEach(p=>circle(p.x,p.y,3,'#ffe36e'));drawKnight(player.x,player.y);
-if(gameOver){ctx.fillStyle='#17324bcc';ctx.fillRect(0,0,960,540);ctx.fillStyle='white';ctx.textAlign='center';ctx.font='bold 48px system-ui';ctx.fillText('Castle Overrun!',480,245);ctx.font='24px system-ui';ctx.fillText('Press R or Restart to try again',480,292)}
-}
-function update(){frame++;if(gameOver)return;
+const sky=ctx.createLinearGradient(0,0,0,540);sky.addColorStop(0,'#4aa8ed');sky.addColorStop(.62,'#c7edff');sky.addColorStop(1,'#f8dfaa');ctx.fillStyle=sky;ctx.fillRect(0,0,960,540);
+ctx.fillStyle='#8bc9b2';ctx.beginPath();ctx.moveTo(0,365);ctx.quadraticCurveTo(180,245,360,365);ctx.quadraticCurveTo(570,255,760,360);ctx.quadraticCurveTo(870,300,960,350);ctx.lineTo(960,490);ctx.lineTo(0,490);ctx.fill();
+ctx.fillStyle='#ffffffaa';for(let i=0;i<4;i++){let x=((i*255+frame*.18)%1120)-80,y=75+(i%2)*55;ctx.beginPath();ctx.arc(x,y,17,0,Math.PI*2);ctx.arc(x+20,y-8,22,0,Math.PI*2);ctx.arc(x+43,y,16,0,Math.PI*2);ctx.fill()}
+const sun=ctx.createRadialGradient(820,90,8,820,90,62);sun.addColorStop(0,'#fff9c7');sun.addColorStop(1,'#ffd05a00');ctx.fillStyle=sun;ctx.beginPath();ctx.arc(820,90,62,0,Math.PI*2);ctx.fill();circle(820,90,28,'#ffe58a');
+ctx.fillStyle='#9eafbd';ctx.fillRect(0,300,960,155);ctx.fillStyle='#d9e0e2';ctx.fillRect(0,314,960,128);for(let x=12;x<960;x+=48){ctx.fillStyle='#8398a9';ctx.fillRect(x,294,28,28);ctx.fillStyle='#e8eef0';ctx.fillRect(x+4,298,20,12)}
+for(const tx of [24,855]){ctx.fillStyle='#7d91a4';ctx.fillRect(tx,244,82,210);ctx.fillStyle='#dfe7e9';ctx.fillRect(tx+8,254,66,190);ctx.fillStyle='#73899b';ctx.fillRect(tx-8,230,98,24);for(let j=0;j<4;j++)ctx.fillRect(tx+j*25,213,15,20);ctx.fillStyle='#536b80';ctx.fillRect(tx+33,315,16,48);ctx.fillStyle='#6a8294';ctx.fillRect(tx+18,280,12,24);ctx.fillRect(tx+52,280,12,24)}
+ctx.fillStyle='#4e9b52';ctx.fillRect(0,465,960,75);ctx.fillStyle='#78c85e';ctx.fillRect(0,456,960,17);ctx.fillStyle='#b9e77a';for(let x=0;x<960;x+=24)ctx.fillRect(x,457+(x%3)*2,9,3);
+platforms.forEach((p,i)=>{ctx.fillStyle='#514b53';ctx.fillRect(p.x,p.y+5,p.w,p.h);ctx.fillStyle=i%2?'#9b785d':'#a88a6a';ctx.fillRect(p.x,p.y+7,p.w,p.h-7);ctx.fillStyle='#4e9e50';ctx.fillRect(p.x-3,p.y,p.w+6,9);ctx.fillStyle='#a4db69';ctx.fillRect(p.x-3,p.y,p.w+6,3);for(let xx=p.x+13;xx<p.x+p.w-8;xx+=30){ctx.fillStyle='#d2b18a';ctx.fillRect(xx,p.y+12,9,3)}});
+ctx.fillStyle='#594b43';ctx.fillRect(112,260,5,55);ctx.fillStyle='#d94e4e';ctx.beginPath();ctx.moveTo(117,263);ctx.lineTo(150,273);ctx.lineTo(117,284);ctx.fill();ctx.fillStyle='#594b43';ctx.fillRect(840,260,5,55);ctx.fillStyle='#e7bd4d';ctx.beginPath();ctx.moveTo(840,263);ctx.lineTo(873,273);ctx.lineTo(840,284);ctx.fill();
+enemies.forEach(drawEnemy);shots.forEach(s=>{ctx.save();ctx.shadowColor='#b76bff';ctx.shadowBlur=15;circle(s.x,s.y,8,'#9b62ef');circle(s.x-2,s.y-2,3,'#fff');ctx.restore()});particles.forEach(p=>circle(p.x,p.y,3,'#ffe36e'));drawKnight(player.x,player.y);
+if(gameOver){ctx.fillStyle='#14233dcc';ctx.fillRect(0,0,960,540);ctx.fillStyle='white';ctx.textAlign='center';ctx.font='bold 48px system-ui';ctx.fillText('Castle Overrun!',480,245);ctx.font='24px system-ui';ctx.fillText('Press R or Restart to try again',480,292)}
+}function update(){frame++;if(gameOver)return;
 let dir=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);player.vx=dir*4.2;if(dir)player.face=dir;player.x=Math.max(0,Math.min(960-player.w,player.x+player.vx));player.vy+=.55;let oldY=player.y;player.y+=player.vy;player.ground=false;
 for(const p of platforms){if(player.vy>=0&&oldY+player.h<=p.y&&player.y+player.h>=p.y&&player.x+player.w>p.x&&player.x<p.x+p.w){player.y=p.y-player.h;player.vy=0;player.ground=true}}
 if(player.y>560){player.hp--;player.x=70;player.y=350;player.vy=0;player.inv=90;updateHud()}
