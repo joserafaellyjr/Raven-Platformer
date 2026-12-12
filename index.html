@@ -108,13 +108,18 @@ function resolveBirdCollisions(){
 }
 function slash(){
  if(attackTimer>0||respawnTimer>0)return;
- attackTimer=16;attackFace=player.face;
- for(const e of enemies){
-  const dx=(e.x+e.w/2)-(player.x+player.w/2),dy=(e.y+e.h/2)-(player.y+player.h/2);
-  if(Math.abs(dx)<92&&Math.abs(dy)<62&&Math.sign(dx||attackFace)===attackFace){
-   if(isNpcBlockingFrom(e,player.x+player.w/2)){floatingTexts.push({x:e.x+17,y:e.y-8,text:"BLOCKED!",life:26,color:"#ffe27a"});continue}
-   e.hp=0;e.dead=true;score+=10;teamKills[playerTeam]++;floatingTexts.push({x:e.x+e.w/2,y:e.y-8,text:'+10',life:42,color:'#ffe27a'});
-   for(let i=0;i<12;i++)particles.push({x:e.x+e.w/2,y:e.y+e.h/2,vx:(Math.random()-.5)*7,vy:-Math.random()*5,life:25});
+ // Match the player's strike rate and reach to the NPCs: one nearby target per strike.
+ attackTimer=52;attackFace=player.face;
+ const px=player.x+player.w/2,py=player.y+player.h/2;
+ const target=enemies.filter(e=>!e.dead).map(e=>({e,dx:e.x+e.w/2-px,dy:e.y+e.h/2-py}))
+  .filter(v=>Math.abs(v.dx)<66&&Math.abs(v.dy)<52&&Math.sign(v.dx||attackFace)===attackFace)
+  .sort((a,b)=>Math.hypot(a.dx,a.dy)-Math.hypot(b.dx,b.dy))[0]?.e;
+ if(target){
+  if(isNpcBlockingFrom(target,px)){floatingTexts.push({x:target.x+17,y:target.y-8,text:"BLOCKED!",life:26,color:"#ffe27a"});}
+  else{
+   target.hp=0;target.dead=true;score+=10;teamKills[playerTeam]++;
+   floatingTexts.push({x:target.x+target.w/2,y:target.y-8,text:"+10",life:42,color:"#ffe27a"});
+   for(let i=0;i<12;i++)particles.push({x:target.x+target.w/2,y:target.y+target.h/2,vx:(Math.random()-.5)*7,vy:-Math.random()*5,life:25});
   }
  }
  updateHud();
