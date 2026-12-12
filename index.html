@@ -34,7 +34,7 @@ const WORLD_W=1280,WORLD_H=720; const platforms=[{x:0,y:675,w:1280,h:45},{x:95,y
 function reset(){player={x:playerTeam==="ravens"?90:1155,y:590,vx:0,vy:0,w:34,h:54,hp:1,ground:false,face:playerTeam==="ravens"?1:-1,inv:0,crouch:false,blocking:false,team:playerTeam};enemies=[];allies=[];for(let i=0;i<5;i++)allies.push({x:(playerTeam==="ravens"?35:1210)-i*18,y:590-i*12,vx:0,vy:0,w:34,h:42,face:playerTeam==="ravens"?1:-1,ground:false,cooldown:30+i*15});shots=[];particles=[];floatingTexts=[];score=0;teamKills={ravens:0,falcons:0};respawnTimer=0;gameOver=false;attackTimer=0;attackFace=1;frame=0;updateHud()}
 function updateHud(){hpEl.textContent=player.hp;scoreEl.textContent=score;teamScoreEl.textContent=teamKills.ravens+"–"+teamKills.falcons}
 function networkStatus(value){if(netEl)netEl.textContent=value}
-function chooseTeam(team){playerTeam=team;player.team=team;document.getElementById("ravenTeam").classList.toggle("selected",team==="ravens");document.getElementById("falconTeam").classList.toggle("selected",team==="falcons");document.getElementById("teamStatus").textContent=team==="ravens"?"You fight for the Ravens":"You fight for the Falcons";}
+function chooseTeam(team){if(playerTeam!==team){playerTeam=team;reset()}player.team=team;document.getElementById("ravenTeam").classList.toggle("selected",team==="ravens");document.getElementById("falconTeam").classList.toggle("selected",team==="falcons");document.getElementById("teamStatus").textContent=team==="ravens"?"You fight for the Ravens":"You fight for the Falcons";}
 function connectMultiplayer(){
  networkStatus('Connecting…');
  try{
@@ -217,19 +217,19 @@ const vignette=ctx.createRadialGradient(640,360,250,640,360,900);vignette.addCol
    e.shot--;
    if(e.shot<=0){const sx=e.x+e.w/2,sy=e.y+e.h/2,leadX=dx-player.vx*10,leadY=dy-player.vy*8,length=Math.hypot(leadX,leadY)||1,speedShot=4.1+0.5;shots.push({x:sx,y:sy,sourceX:sx,vx:leadX/length*speedShot,vy:leadY/length*speedShot,life:160});e.shot=110}
   }else if(distance<58&&e.attackCooldown<=0){
-   if(player.inv===0){if(!isBlockingFrom(e.x+e.w/2)){teamKills[e.team]++;player.hp=0;respawnTimer=65;floatingTexts.push({x:player.x+17,y:player.y-8,text:"KNOCKED OUT",life:38,color:"#ff7777"});updateHud()}else floatingTexts.push({x:player.x+17,y:player.y-8,text:"BLOCKED!",life:30,color:"#ffe27a"})}
+   if(player.inv===0&&respawnTimer===0){if(!isBlockingFrom(e.x+e.w/2)){teamKills[e.team]++;player.hp=0;player.inv=90;respawnTimer=65;floatingTexts.push({x:player.x+17,y:player.y-8,text:"KNOCKED OUT",life:38,color:"#ff7777"});updateHud()}else floatingTexts.push({x:player.x+17,y:player.y-8,text:"BLOCKED!",life:30,color:"#ffe27a"})}
    e.attackCooldown=75;
   }
  }
  enemies=enemies.filter(e=>!e.dead);
  for(const shot of shots){
   shot.x+=shot.vx;shot.y+=shot.vy;shot.life--;
-  if(Math.abs(shot.x-(player.x+player.w/2))<23&&Math.abs(shot.y-(player.y+player.h/2))<28&&player.inv===0){
-   if(!isBlockingFrom(shot.sourceX)){teamKills[playerTeam==="ravens"?"falcons":"ravens"]++;player.hp=0;respawnTimer=65;floatingTexts.push({x:player.x+17,y:player.y-8,text:"KNOCKED OUT",life:38,color:"#ff7777"});updateHud()}else{floatingTexts.push({x:player.x+17,y:player.y-8,text:"BLOCKED!",life:30,color:"#ffe27a"})}
+  if(Math.abs(shot.x-(player.x+player.w/2))<23&&Math.abs(shot.y-(player.y+player.h/2))<28&&player.inv===0&&respawnTimer===0){
+   if(!isBlockingFrom(shot.sourceX)){teamKills[playerTeam==="ravens"?"falcons":"ravens"]++;player.hp=0;player.inv=90;respawnTimer=65;floatingTexts.push({x:player.x+17,y:player.y-8,text:"KNOCKED OUT",life:38,color:"#ff7777"});updateHud()}else{floatingTexts.push({x:player.x+17,y:player.y-8,text:"BLOCKED!",life:30,color:"#ffe27a"})}
    shot.dead=true;
   }
  }
- shots=shots.filter(shot=>!shot.dead&&shot.life>0&&shot.x>-10&&shot.x<970&&shot.y>-20&&shot.y<560);
+ shots=shots.filter(shot=>!shot.dead&&shot.life>0&&shot.x>-10&&shot.x<1290&&shot.y>-20&&shot.y<740);
  particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.life--});particles=particles.filter(p=>p.life>0);
  floatingTexts.forEach(t=>{t.y-=.65;t.life--});floatingTexts=floatingTexts.filter(t=>t.life>0);
  
