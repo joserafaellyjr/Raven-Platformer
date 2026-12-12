@@ -22,7 +22,7 @@ button{border:0;border-radius:10px;padding:8px 13px;background:#e5a93b;color:#2d
 <body><main id="wrap">
 <div id="top"><h1>🐦‍⬛ Raven Platforms</h1><div id="hud">❤ <span id="hp">5</span>　★ <span id="score">0</span>　Wave <span id="wave">1</span> · <span id="netStatus">Connecting…</span> <button id="restart">Restart</button></div></div><div id="teams"><b>CHOOSE YOUR FACTION</b> <button id="ravenTeam" class="team raven">🐦‍⬛ RAVENS</button> <button id="falconTeam" class="team falcon">🦅 FALCONS</button> <span id="teamStatus">You fight for the Ravens</span></div>
 <canvas id="game" width="960" height="540" aria-label="Raven Platforms game"></canvas>
-<div id="help"><b>Controls:</b> A/D or ←/→ = fly left/right · W/S or ↑/↓ = fly up/down · J or click = wing strike · Shift = quick dodge. Ravens and Falcons are equal team members; no leader role. Multiplayer: open this same link on another device.</div>
+<div id="help"><b>Controls:</b> A/D or ←/→ = fly left/right · W/S or ↑/↓ = fly up/down · J or click = wing strike · Shift = guard. Ravens and Falcons are equal team members; no leader role. Multiplayer: open this same link on another device.</div>
 </main>
 <script>
 const c=document.getElementById('game'),ctx=c.getContext('2d');
@@ -97,7 +97,7 @@ function drawKnight(x,y){
  ctx.save();if(player.inv>0&&frame%6<3)ctx.globalAlpha=.45;
  ctx.fillStyle="#172b3b55";ctx.beginPath();ctx.ellipse(x+17,y+48,18,5,0,0,Math.PI*2);ctx.fill();
  ctx.fillStyle=body;ctx.beginPath();ctx.moveTo(x+14,y+27);ctx.lineTo(x+(face===1?-7:41),y+36);ctx.lineTo(x+(face===1?1:33),y+43);ctx.lineTo(x+25,y+43);ctx.closePath();ctx.fill();ctx.beginPath();ctx.ellipse(x+18,y+34,17,12,-.12,0,Math.PI*2);ctx.fill();
- ctx.fillStyle=wing;ctx.beginPath();ctx.ellipse(x+17,y+34,12,7,-.35,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=wing;ctx.beginPath();ctx.ellipse(x+17,y+34,12,7,-.35+Math.sin(frame*.42)*.2,0,Math.PI*2);ctx.fill();
  ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(x+25,y+23,9,12,.18,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(x+25,y+13,11,0,Math.PI*2);ctx.fill();
  ctx.fillStyle=beak;ctx.beginPath();ctx.moveTo(x+25+face*7,y+12);ctx.lineTo(x+25+face*18,y+16);ctx.lineTo(x+25+face*7,y+20);ctx.closePath();ctx.fill();
  circle(x+25+face*3,y+10,2.7,"#fff");circle(x+25+face*3,y+10,1.35,"#172333");
@@ -110,7 +110,7 @@ function drawEnemy(e){
  const raven=e.team==="ravens",body=raven?"#252936":"#a8b7c4",wing=raven?"#41475b":"#dce4eb",beak="#d89b3e",face=e.face||1;
  ctx.save();ctx.fillStyle="#172b3b55";ctx.beginPath();ctx.ellipse(e.x+e.w/2,e.y+e.h+1,17,4,0,0,Math.PI*2);ctx.fill();
  ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(e.x+15,e.y+30,15,11,-.15,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(e.x+8,e.y+29);ctx.lineTo(e.x+(face===1?-9:39),e.y+39);ctx.lineTo(e.x+8,e.y+40);ctx.closePath();ctx.fill();
- ctx.fillStyle=wing;ctx.beginPath();ctx.ellipse(e.x+14,e.y+30,11,6,-.3,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=wing;ctx.beginPath();ctx.ellipse(e.x+14,e.y+30,11,6,-.3+Math.sin(frame*.42+e.x*.01)*.2,0,Math.PI*2);ctx.fill();
  ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(e.x+23,e.y+20,8,11,.15,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(e.x+24,e.y+10,9,0,Math.PI*2);ctx.fill();
  ctx.fillStyle=beak;ctx.beginPath();ctx.moveTo(e.x+29,e.y+9);ctx.lineTo(e.x+29+face*10,e.y+13);ctx.lineTo(e.x+29,e.y+16);ctx.closePath();ctx.fill();circle(e.x+26+face*2,e.y+8,2,"#fff");circle(e.x+26+face*2,e.y+8,1,"#182333");
  ctx.strokeStyle="#c88d3d";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(e.x+12,e.y+39);ctx.lineTo(e.x+12,e.y+45);ctx.lineTo(e.x+17,e.y+45);ctx.moveTo(e.x+23,e.y+39);ctx.lineTo(e.x+23,e.y+45);ctx.lineTo(e.x+27,e.y+45);ctx.stroke();
