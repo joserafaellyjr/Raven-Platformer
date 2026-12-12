@@ -222,9 +222,9 @@ const vignette=ctx.createRadialGradient(640,360,250,640,360,900);vignette.addCol
  if(respawnTimer===0){
  player.blocking=!!keys.shift;player.crouch=false;
  let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
- player.vx+=(dx*0.46-player.vx*0.18)*(player.blocking?0.65:1);
- player.vy=Math.min(6.2,player.vy+0.29);
- if((keys.arrowup||keys[" "])&&!player.flapHeld){player.vy=-5.2;player.flapHeld=true;player.flapFX=10}
+ player.vx+=(dx*0.62-player.vx*0.13)*(player.blocking?0.65:1);
+ player.vy=Math.min(7.5,player.vy+0.34);
+ if((keys.arrowup||keys[" "])&&!player.flapHeld){player.vy=-6.2;player.flapHeld=true;player.flapFX=10}
  if(!keys.arrowup&&!keys[" "])player.flapHeld=false;
  if(player.flapFX>0)player.flapFX--;
  player.x=Math.max(8,Math.min(WORLD_W-player.w-8,player.x+player.vx));
@@ -253,9 +253,9 @@ const vignette=ctx.createRadialGradient(640,360,250,640,360,900);vignette.addCol
   let tx=target?target.x+target.w/2:player.x+Math.sin(frame*.035+allies.indexOf(a)*2)*95;
   let ty=target?target.y+target.h/2:player.y-45+Math.cos(frame*.04+allies.indexOf(a)*2)*35;
   let ax=tx-(a.x+a.w/2),ay=ty-(a.y+a.h/2),dist=Math.hypot(ax,ay);const trainingBoost=1+(a.level||1)*.08,orbit=a.role==="flanker"?Math.sin(frame*.07+allies.indexOf(a))*65:0;tx+=orbit;ax=tx-(a.x+a.w/2);
-  a.vx+=(Math.max(-3.0,Math.min(3.0,ax*.038*trainingBoost))-a.vx)*.10;
-  a.vy=Math.max(-4.6,Math.min(4.6,a.vy*.91+Math.max(-.16,Math.min(.16,ay*.017))));
-  if(dist>65&&frame%(38+allies.indexOf(a)*5)===0)a.vy-=2.6;
+  a.vx+=(Math.max(-4.2,Math.min(4.2,ax*.052*trainingBoost))-a.vx)*.13;
+  a.vy=Math.max(-6.2,Math.min(6.2,a.vy*.86+Math.max(-.2,Math.min(.2,ay*.022))));
+  if(dist>65&&frame%(26+allies.indexOf(a)*4)===0)a.vy-=3.4;
   const oldAllyY=a.y;a.x=Math.max(8,Math.min(WORLD_W-a.w-8,a.x+a.vx));a.y=Math.max(45,Math.min(WORLD_H-a.h-12,a.y+a.vy));landOnPlatforms(a,oldAllyY);
   a.face=ax<0?-1:1;a.cooldown--;
   if(target&&dist<66&&a.cooldown<=0){
@@ -263,7 +263,7 @@ const vignette=ctx.createRadialGradient(640,360,250,640,360,900);vignette.addCol
    if(a.xp>=3&&a.level<5){a.xp=0;a.level++;floatingTexts.push({x:a.x+17,y:a.y-24,text:"ALLY LEVEL "+a.level+"!",life:50,color:"#ffe27a"});for(let z=0;z<16;z++)particles.push({x:a.x+17,y:a.y+20,vx:(Math.random()-.5)*7,vy:(Math.random()-.5)*7,life:28})}
    floatingTexts.push({x:target.x+16,y:target.y-8,text:"ALLY STRIKE +"+(10),life:38,color:"#a8eaff"});
    for(let k=0;k<7;k++)particles.push({x:target.x+17,y:target.y+22,vx:(Math.random()-.5)*6,vy:-Math.random()*4,life:22});
-   updateHud();a.cooldown=Math.max(34,72-(a.level||1)*5);
+   updateHud();a.cooldown=Math.max(22,52-(a.level||1)*5);
   }
  }
  allies=allies.filter(a=>!a.dead);
@@ -278,10 +278,10 @@ const vignette=ctx.createRadialGradient(640,360,250,640,360,900);vignette.addCol
   const distance=target?Math.hypot(dx,dy):999;
   e.face=dx<0?-1:1;e.attackCooldown--;
   const desiredX=dx;
-  const speed=1.7;
-  e.vx+=(Math.max(-speed,Math.min(speed,desiredX*.025))-e.vx)*.055;
-  e.vy=Math.max(-4.2,Math.min(4.2,e.vy*.94+Math.max(-.12,Math.min(.12,dy*.014))));
-  if(distance>80&&frame%58===0)e.vy-=1.9;
+  const speed=2.25;
+  e.vx+=(Math.max(-speed,Math.min(speed,desiredX*.035))-e.vx)*.07;
+  e.vy=Math.max(-5.5,Math.min(5.5,e.vy*.9+Math.max(-.16,Math.min(.16,dy*.018))));
+  if(distance>80&&frame%42===0)e.vy-=2.5;
   const oldEnemyY=e.y;e.x=Math.max(8,Math.min(WORLD_W-e.w-8,e.x+e.vx));e.y=Math.max(45,Math.min(WORLD_H-e.h-12,e.y+e.vy));landOnPlatforms(e,oldEnemyY);
   if(target&&distance<58&&e.attackCooldown<=0){
    e.attackTimer=14;
@@ -294,7 +294,7 @@ const vignette=ctx.createRadialGradient(640,360,250,640,360,900);vignette.addCol
     target.ref.dead=true;floatingTexts.push({x:target.x,y:target.y-10,text:"ALLY DOWN",life:32,color:"#ffb0a0"});
     for(let k=0;k<6;k++)particles.push({x:target.x+17,y:target.y+20,vx:(Math.random()-.5)*5,vy:-Math.random()*4,life:20});
    }
-   e.attackCooldown=96;
+   e.attackCooldown=72;
   }
  }
  enemies=enemies.filter(e=>!e.dead);
