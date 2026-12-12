@@ -84,7 +84,7 @@ c.addEventListener('pointerdown',e=>{
  player.face=clickX>=player.x+player.w/2?1:-1;
  slash();
 });document.getElementById('restart').onclick=reset;
-function drawKnight(x,y){ctx.save();if(player.crouch){ctx.translate(x,y+54);ctx.scale(1,.76);ctx.translate(-x,-y-54)}if(player.inv>0&&frame%6<3)ctx.globalAlpha=.45;
+function drawKnight(x,y){ctx.save();if(player.crouch){ctx.translate(x,y+player.h);ctx.scale(1,.76);ctx.translate(-x,-y-54)}if(player.inv>0&&frame%6<3)ctx.globalAlpha=.45;
 ctx.fillStyle='#17304b55';ctx.beginPath();ctx.ellipse(x+17,y+54,18,5,0,0,Math.PI*2);ctx.fill();
 ctx.fillStyle='#173b69';ctx.beginPath();ctx.moveTo(x+8,y+22);ctx.lineTo(x+1,y+45);ctx.lineTo(x+12,y+40);ctx.lineTo(x+24,y+47);ctx.lineTo(x+29,y+23);ctx.closePath();ctx.fill();
 ctx.fillStyle='#27364a';ctx.fillRect(x+7,y+43,9,11);ctx.fillRect(x+20,y+43,9,11);ctx.fillStyle='#b9c8d8';ctx.fillRect(x+6,y+39,11,8);ctx.fillRect(x+19,y+39,11,8);
