@@ -40,7 +40,7 @@ const MULTIPLAYER_URL='wss://raven-platforms-multiplayer.joserafaellyjr.workers.
 const remotePlayers=new Map();let socket=null;let playerTeam="ravens";
 const keys={};let player,enemies,allies,shots,particles,floatingTexts,score,teamKills,respawnTimer,roundEndTimer,attackTimer,attackFace,frame;
 const WORLD_W=1280,WORLD_H=720; const platforms=[{x:0,y:675,w:1280,h:45},{x:95,y:555,w:250,h:20},{x:935,y:555,w:250,h:20},{x:300,y:445,w:220,h:20},{x:760,y:445,w:220,h:20},{x:515,y:330,w:250,h:20},{x:120,y:270,w:150,h:18},{x:1010,y:270,w:150,h:18}];
-function reset(){player={x:playerTeam==="ravens"?90:1155,y:590,vx:0,vy:0,w:34,h:54,hp:1,ground:false,face:playerTeam==="ravens"?1:-1,inv:0,crouch:false,blocking:false,team:playerTeam};enemies=[];allies=[];const allyLeft=playerTeam==="ravens";for(let i=0;i<10;i++){const col=i%5,row=Math.floor(i/5);allies.push({x:allyLeft?35+col*42:1035+col*42,y:570-row*58,vx:0,vy:0,w:34,h:42,face:allyLeft?1:-1,ground:false,cooldown:18+i*3,attackTimer:0,level:1,xp:0,role:i%3===0?"flanker":i%3===1?"guardian":"hunter"})}const opposingTeam=playerTeam==="ravens"?"falcons":"ravens";for(let i=0;i<10;i++)spawn(opposingTeam);shots=[];particles=[];floatingTexts=[];score=0;teamKills={ravens:0,falcons:0};respawnTimer=0;roundEndTimer=0;attackTimer=0;attackFace=1;frame=0;updateHud()}
+function reset(){player={x:playerTeam==="ravens"?90:1155,y:590,vx:0,vy:0,w:34,h:54,hp:1,ground:false,face:playerTeam==="ravens"?1:-1,inv:0,crouch:false,blocking:false,team:playerTeam};enemies=[];allies=[];const allyLeft=playerTeam==="ravens";for(let i=0;i<10;i++){const col=i%5,row=Math.floor(i/5);allies.push({x:allyLeft?35+col*42:1035+col*42,y:570-row*58,vx:0,vy:0,w:34,h:42,face:allyLeft?1:-1,ground:false,cooldown:18+i*3,attackTimer:0,blocking:false,level:1,xp:0,role:i%3===0?"flanker":i%3===1?"guardian":"hunter"})}const opposingTeam=playerTeam==="ravens"?"falcons":"ravens";for(let i=0;i<10;i++)spawn(opposingTeam);shots=[];particles=[];floatingTexts=[];score=0;teamKills={ravens:0,falcons:0};respawnTimer=0;roundEndTimer=0;attackTimer=0;attackFace=1;frame=0;updateHud()}
 function updateHud(){hpEl.textContent=player.hp;scoreEl.textContent=score;teamScoreEl.textContent=teamKills.ravens+"–"+teamKills.falcons}
 function networkStatus(value){if(netEl)netEl.textContent=value}
 function chooseTeam(team){if(playerTeam!==team){playerTeam=team;reset()}player.team=team;document.getElementById("ravenTeam").classList.toggle("selected",team==="ravens");document.getElementById("falconTeam").classList.toggle("selected",team==="falcons");document.getElementById("teamStatus").textContent=team==="ravens"?"You fight for the Ravens":"You fight for the Falcons";}
@@ -75,9 +75,10 @@ function isBlockingFrom(sourceX){
  const direction=Math.sign(sourceX-(player.x+player.w/2))||player.face;
  return player.blocking&&direction===player.face;
 }
+function isNpcBlockingFrom(npc,sourceX){const direction=Math.sign(sourceX-(npc.x+npc.w/2))||npc.face;return !!npc.blocking&&direction===npc.face}
 function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
 function circle(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
-function spawn(team){team=team||(playerTeam==="ravens"?"falcons":"ravens");const left=team==="ravens";enemies.push({x:left?30+Math.random()*160:1090+Math.random()*160,y:590-Math.random()*90,vx:0,vy:0,w:34,h:46,hp:1,team,face:left?1:-1,ground:false,jumpCooldown:20+Math.random()*30,attackCooldown:25,attackWindup:0,attackTimer:0,stun:0});}
+function spawn(team){team=team||(playerTeam==="ravens"?"falcons":"ravens");const left=team==="ravens";enemies.push({x:left?30+Math.random()*160:1090+Math.random()*160,y:590-Math.random()*90,vx:0,vy:0,w:34,h:46,hp:1,team,face:left?1:-1,ground:false,jumpCooldown:20+Math.random()*30,attackCooldown:25,attackWindup:0,attackTimer:0,blocking:false,stun:0});}
 function landOnPlatforms(actor,previousY){
  actor.ground=false;
  if(actor.vy>=0){
@@ -110,6 +111,7 @@ function slash(){
  for(const e of enemies){
   const dx=(e.x+e.w/2)-(player.x+player.w/2),dy=(e.y+e.h/2)-(player.y+player.h/2);
   if(Math.abs(dx)<92&&Math.abs(dy)<62&&Math.sign(dx||attackFace)===attackFace){
+   if(isNpcBlockingFrom(e,player.x+player.w/2)){floatingTexts.push({x:e.x+17,y:e.y-8,text:"BLOCKED!",life:26,color:"#ffe27a"});continue}
    e.hp=0;e.dead=true;score+=10;teamKills[playerTeam]++;floatingTexts.push({x:e.x+e.w/2,y:e.y-8,text:'+10',life:42,color:'#ffe27a'});
    for(let i=0;i<12;i++)particles.push({x:e.x+e.w/2,y:e.y+e.h/2,vx:(Math.random()-.5)*7,vy:-Math.random()*5,life:25});
   }
@@ -149,12 +151,13 @@ function drawEnemy(e){
  ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(e.x+23,e.y+20,8,11,.15,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(e.x+24,e.y+10,9,0,Math.PI*2);ctx.fill();
  ctx.fillStyle=beak;ctx.beginPath();ctx.moveTo(e.x+29,e.y+9);ctx.lineTo(e.x+29+face*10,e.y+13);ctx.lineTo(e.x+29,e.y+16);ctx.closePath();ctx.fill();circle(e.x+26+face*2,e.y+8,2,"#fff");circle(e.x+26+face*2,e.y+8,1,"#182333");
  ctx.strokeStyle="#c88d3d";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(e.x+12,e.y+39);ctx.lineTo(e.x+12,e.y+45);ctx.lineTo(e.x+17,e.y+45);ctx.moveTo(e.x+23,e.y+39);ctx.lineTo(e.x+23,e.y+45);ctx.lineTo(e.x+27,e.y+45);ctx.stroke();
+ if(e.blocking){ctx.strokeStyle="#ffe27a";ctx.lineWidth=4;ctx.shadowColor="#ffe27a";ctx.shadowBlur=16;ctx.beginPath();ctx.arc(e.x+17,e.y+25,29,face===1?-.9:Math.PI-.9,face===1?.9:Math.PI+.9);ctx.stroke();ctx.shadowBlur=0}
  if(e.attackWindup>0){ctx.strokeStyle="#ffdf72";ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x+17,e.y+18,18,-Math.PI/2,-Math.PI/2+(18-e.attackWindup)/18*Math.PI*2);ctx.stroke()}
  if(e.attackTimer>0){ctx.save();ctx.lineCap="round";ctx.strokeStyle="#fff4a3";ctx.lineWidth=10;ctx.shadowColor="#ffcf50";ctx.shadowBlur=24;ctx.beginPath();ctx.arc(e.x+17+face*20,e.y+28,29,face===1?-.95:Math.PI-.95,face===1?.95:Math.PI+.95);ctx.stroke();ctx.strokeStyle="#ff9e32";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(e.x+17,e.y+28);ctx.lineTo(e.x+17+face*43,e.y+28);ctx.stroke();ctx.restore()}
  ctx.shadowBlur=0;ctx.fillStyle="#402d39";ctx.fillRect(e.x+2,e.y-9,e.w,4);ctx.fillStyle="#73df79";ctx.fillRect(e.x+2,e.y-9,e.w*Math.max(0,e.hp),4);ctx.restore();
 }
 function drawAlly(a){
- const old=player,oldAttack=attackTimer;player={...old,x:a.x,y:a.y,face:a.face,team:playerTeam,inv:0,blocking:false};attackTimer=0;drawKnight(a.x,a.y);player=old;attackTimer=oldAttack;
+ const old=player,oldAttack=attackTimer;player={...old,x:a.x,y:a.y,face:a.face,team:playerTeam,inv:0,blocking:!!a.blocking};attackTimer=0;drawKnight(a.x,a.y);player=old;attackTimer=oldAttack;
  if(a.attackTimer>0){const f=a.face||1,cx=a.x+17+f*22,cy=a.y+25;ctx.save();ctx.lineCap="round";ctx.shadowColor="#fff17a";ctx.shadowBlur=25;ctx.strokeStyle="#fff7bd";ctx.lineWidth=11;ctx.beginPath();ctx.arc(cx,cy,27,f===1?-.95:Math.PI-.95,f===1?.95:Math.PI+.95);ctx.stroke();ctx.strokeStyle="#ff9e32";ctx.lineWidth=4;ctx.beginPath();ctx.arc(cx,cy,35,f===1?-.8:Math.PI-.8,f===1?.8:Math.PI+.8);ctx.stroke();ctx.restore()}
  ctx.save();ctx.fillStyle="#fff";ctx.font="900 11px system-ui";ctx.textAlign="center";ctx.lineWidth=3;ctx.strokeStyle="#182c48";ctx.strokeText("LV "+(a.level||1),a.x+17,a.y-7);ctx.fillText("LV "+(a.level||1),a.x+17,a.y-7);ctx.restore();
 }
@@ -258,7 +261,8 @@ const vignette=ctx.createRadialGradient(640,360,250,640,360,900);vignette.addCol
   if(dist>65&&frame%(26+allies.indexOf(a)*4)===0)a.vy-=3.4;
   const oldAllyY=a.y;a.x=Math.max(8,Math.min(WORLD_W-a.w-8,a.x+a.vx));a.y=Math.max(45,Math.min(WORLD_H-a.h-12,a.y+a.vy));landOnPlatforms(a,oldAllyY);
   a.face=ax<0?-1:1;a.cooldown--;
-  if(target&&dist<66&&a.cooldown<=0){
+  a.blocking=!!(target&&dist<88&&dist>28&&((frame+allies.indexOf(a)*17)%100)<32);
+  if(target&&dist<66&&a.cooldown<=0&&!isNpcBlockingFrom(target,a.x+a.w/2)){
    a.attackTimer=18;target.dead=true;score+=10;teamKills[playerTeam]++;a.xp=(a.xp||0)+1;
    if(a.xp>=3&&a.level<5){a.xp=0;a.level++;floatingTexts.push({x:a.x+17,y:a.y-24,text:"ALLY LEVEL "+a.level+"!",life:50,color:"#ffe27a"});for(let z=0;z<16;z++)particles.push({x:a.x+17,y:a.y+20,vx:(Math.random()-.5)*7,vy:(Math.random()-.5)*7,life:28})}
    floatingTexts.push({x:target.x+16,y:target.y-8,text:"ALLY STRIKE +"+(10),life:38,color:"#a8eaff"});
@@ -276,7 +280,7 @@ const vignette=ctx.createRadialGradient(640,360,250,640,360,900);vignette.addCol
   const target=targets[0]||null;
   const dx=target?target.x-(e.x+e.w/2):0,dy=target?target.y-(e.y+e.h/2):0;
   const distance=target?Math.hypot(dx,dy):999;
-  e.face=dx<0?-1:1;e.attackCooldown--;
+  e.face=dx<0?-1:1;e.blocking=!!(target&&distance<88&&distance>28&&((frame+enemies.indexOf(e)*19)%100)<32);e.attackCooldown--;
   const desiredX=dx;
   const speed=2.25;
   e.vx+=(Math.max(-speed,Math.min(speed,desiredX*.035))-e.vx)*.07;
@@ -290,8 +294,9 @@ const vignette=ctx.createRadialGradient(640,360,250,640,360,900);vignette.addCol
      if(!isBlockingFrom(e.x+e.w/2)){teamKills[e.team]++;player.hp=0;player.inv=90;respawnTimer=1e9;floatingTexts.push({x:player.x+17,y:player.y-8,text:"KNOCKED OUT",life:38,color:"#ff7777"});updateHud()}
      else floatingTexts.push({x:player.x+17,y:player.y-8,text:"BLOCKED!",life:30,color:"#ffe27a"});
     }
-   }else{
+   }else if(!isNpcBlockingFrom(target.ref,e.x+e.w/2)){
     target.ref.dead=true;floatingTexts.push({x:target.x,y:target.y-10,text:"ALLY DOWN",life:32,color:"#ffb0a0"});
+   }else{floatingTexts.push({x:target.x,y:target.y-10,text:"BLOCKED!",life:28,color:"#ffe27a"});
     for(let k=0;k<6;k++)particles.push({x:target.x+17,y:target.y+20,vx:(Math.random()-.5)*5,vy:-Math.random()*4,life:20});
    }
    e.attackCooldown=72;
