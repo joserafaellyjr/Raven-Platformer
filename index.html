@@ -17,6 +17,15 @@ canvas{display:block;width:100%;height:auto;border:5px solid #f7fbff;border-radi
 #help{margin-top:12px;background:#192b49;color:#eaf2ff;border:1px solid #58729c;padding:12px 15px;border-radius:14px;font-size:14px;line-height:1.6;box-shadow:0 8px 20px #0004}
 button{border:0;border-radius:10px;padding:8px 13px;background:#e5a93b;color:#2d2a25;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #a66c20}button:hover{filter:brightness(1.08)}
 #teams{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 10px;padding:10px 13px;border:1px solid #7896bd;border-radius:13px;background:#192b49;color:#fff;font-size:13px}#teams .team{box-shadow:none;border:2px solid transparent;color:#fff}#teams .raven{background:#253b63}#teams .falcon{background:#e7edf4;color:#26384e}#teams .selected{border-color:#ffd76a;box-shadow:0 0 0 2px #ffd76a55}#teamStatus{margin-left:auto;color:#d8e8ff;font-weight:800}
+
+/* Arena presentation */
+body{background:radial-gradient(ellipse at 50% -10%,#5478a8 0%,#1b2b49 52%,#0a1223 100%);background-attachment:fixed}
+#wrap{max-width:1360px;padding:22px}
+h1{font-size:clamp(30px,4.5vw,46px);letter-spacing:1px;background:linear-gradient(100deg,#fff 15%,#a9d7ff 55%,#ffe3a0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #182b49)}
+canvas{border:4px solid #e8f5ff;outline:2px solid #6e9ac7;border-radius:20px;box-shadow:0 0 0 7px #152b49,0 24px 65px #000b,0 0 36px #80cfff55}
+#hud{background:linear-gradient(115deg,#fff 0%,#e7f4ff 55%,#fff0cb 100%);border:1px solid #fff;box-shadow:0 5px 0 #91aac8,0 12px 28px #0006}
+#teams{background:linear-gradient(110deg,#13223c,#263f63 60%,#182e50);box-shadow:inset 0 1px #ffffff22,0 9px 24px #0005}
+#help{background:linear-gradient(110deg,#152642,#203a60);border-color:#7194bf;box-shadow:inset 0 1px #ffffff20,0 9px 24px #0005}
 </style>
 </head>
 <body><main id="wrap">
@@ -141,9 +150,25 @@ ctx.strokeStyle='#365b70';ctx.lineWidth=2;for(let i=0;i<3;i++){const bx=(frame*.
 ctx.fillStyle='#8bc9b2';ctx.beginPath();ctx.moveTo(0,365);ctx.quadraticCurveTo(180,245,360,365);ctx.quadraticCurveTo(570,255,760,360);ctx.quadraticCurveTo(870,300,960,350);ctx.lineTo(960,490);ctx.lineTo(0,490);ctx.fill();
 ctx.fillStyle='#ffffffaa';for(let i=0;i<4;i++){let x=((i*255+frame*.18)%1120)-80,y=75+(i%2)*55;ctx.beginPath();ctx.arc(x,y,17,0,Math.PI*2);ctx.arc(x+20,y-8,22,0,Math.PI*2);ctx.arc(x+43,y,16,0,Math.PI*2);ctx.fill()}
 const sun=ctx.createRadialGradient(820,90,8,820,90,62);sun.addColorStop(0,'#fff9c7');sun.addColorStop(1,'#ffd05a00');ctx.fillStyle=sun;ctx.beginPath();ctx.arc(820,90,62,0,Math.PI*2);ctx.fill();circle(820,90,28,'#ffe58a');
-ctx.fillStyle='#9eafbd';ctx.fillRect(0,300,960,155);ctx.fillStyle='#d9e0e2';ctx.fillRect(0,314,960,128);for(let x=12;x<960;x+=48){ctx.fillStyle='#8398a9';ctx.fillRect(x,294,28,28);ctx.fillStyle='#e8eef0';ctx.fillRect(x+4,298,20,12)}
+
+// Sun rays, drifting cloud wisps, and distant pennants add depth.
+ctx.save();ctx.globalAlpha=.18;ctx.strokeStyle="#fff4c2";ctx.lineWidth=2;
+for(let ray=0;ray<12;ray++){const ang=ray*Math.PI/6;ctx.beginPath();ctx.moveTo(820+Math.cos(ang)*38,90+Math.sin(ang)*38);ctx.lineTo(820+Math.cos(ang)*68,90+Math.sin(ang)*68);ctx.stroke()}
+ctx.restore();
+for(let i=0;i<7;i++){const cx=((i*191+frame*.32)%1120)-80,cy=45+(i%3)*42;ctx.save();ctx.globalAlpha=.12;ctx.fillStyle="#fff";ctx.beginPath();ctx.ellipse(cx,cy,48,5,0,0,Math.PI*2);ctx.fill();ctx.restore()}
+ctx.fillStyle="#9eafbd";ctx.fillRect(0,300,960,155);ctx.fillStyle='#d9e0e2';ctx.fillRect(0,314,960,128);for(let x=12;x<960;x+=48){ctx.fillStyle='#8398a9';ctx.fillRect(x,294,28,28);ctx.fillStyle='#e8eef0';ctx.fillRect(x+4,298,20,12)}
 for(const tx of [24,855]){ctx.fillStyle='#7d91a4';ctx.fillRect(tx,244,82,210);ctx.fillStyle='#dfe7e9';ctx.fillRect(tx+8,254,66,190);ctx.fillStyle='#73899b';ctx.fillRect(tx-8,230,98,24);for(let j=0;j<4;j++)ctx.fillRect(tx+j*25,213,15,20);ctx.fillStyle='#536b80';ctx.fillRect(tx+33,315,16,48);ctx.fillStyle='#6a8294';ctx.fillRect(tx+18,280,12,24);ctx.fillRect(tx+52,280,12,24)}
 ctx.fillStyle='#4e9b52';ctx.fillRect(0,465,960,75);ctx.fillStyle='#78c85e';ctx.fillRect(0,456,960,17);ctx.fillStyle='#b9e77a';for(let x=0;x<960;x+=24)ctx.fillRect(x,457+(x%3)*2,9,3);
+ctx.restore();
+
+// Faction pennants frame the battlefield.
+ctx.save();
+const bannerGlow=ctx.createLinearGradient(0,0,WORLD_W,0);bannerGlow.addColorStop(0,"#17233e");bannerGlow.addColorStop(.5,"#29466a");bannerGlow.addColorStop(1,"#17233e");
+ctx.fillStyle=bannerGlow;ctx.fillRect(0,0,WORLD_W,54);
+ctx.fillStyle="#a9c8e8";ctx.globalAlpha=.28;ctx.fillRect(0,53,WORLD_W,2);ctx.globalAlpha=1;
+ctx.font="900 22px system-ui";ctx.textAlign="left";ctx.fillStyle="#d9e8ff";ctx.fillText("RAVENS",28,34);
+ctx.textAlign="right";ctx.fillStyle="#fff0c9";ctx.fillText("FALCONS",WORLD_W-28,34);
+ctx.textAlign="center";ctx.fillStyle="#ffffff";ctx.font="800 14px system-ui";ctx.fillText("SKYFRONT ARENA",WORLD_W/2,33);
 ctx.restore();
 platforms.forEach((p,i)=>{
  ctx.save();ctx.shadowColor='#243a42';ctx.shadowBlur=9;ctx.shadowOffsetY=5;
@@ -156,7 +181,7 @@ platforms.forEach((p,i)=>{
  ctx.restore();
  });
 ctx.fillStyle='#594b43';ctx.fillRect(112,260,5,55);ctx.fillStyle='#d94e4e';ctx.beginPath();ctx.moveTo(117,263);ctx.lineTo(150,273);ctx.lineTo(117,284);ctx.fill();ctx.fillStyle='#594b43';ctx.fillRect(840,260,5,55);ctx.fillStyle='#e7bd4d';ctx.beginPath();ctx.moveTo(840,263);ctx.lineTo(873,273);ctx.lineTo(840,284);ctx.fill();
-enemies.forEach(drawEnemy);allies.forEach(drawAlly);remotePlayers.forEach(drawRemoteKnight);shots.forEach(s=>{ctx.save();ctx.shadowColor='#b76bff';ctx.shadowBlur=22;ctx.fillStyle='#a76aff';ctx.beginPath();ctx.arc(s.x,s.y,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f4eaff';ctx.beginPath();ctx.arc(s.x-2,s.y-2,3,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#d9b8ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(s.x-s.vx*2,s.y-s.vy*2);ctx.lineTo(s.x-s.vx*5,s.y-s.vy*5);ctx.stroke();ctx.restore()});particles.forEach(p=>{ctx.save();ctx.globalAlpha=Math.max(0,p.life/25);ctx.shadowColor='#ffe36e';ctx.shadowBlur=12;circle(p.x,p.y,3+p.life*.04,'#ffe36e');ctx.restore()});drawKnight(player.x,player.y);
+enemies.forEach(drawEnemy);allies.forEach(drawAlly);remotePlayers.forEach(drawRemoteKnight);shots.forEach(s=>{ctx.save();ctx.shadowColor='#b76bff';ctx.shadowBlur=22;ctx.fillStyle='#a76aff';ctx.beginPath();ctx.arc(s.x,s.y,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f4eaff';ctx.beginPath();ctx.arc(s.x-2,s.y-2,3,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#d9b8ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(s.x-s.vx*2,s.y-s.vy*2);ctx.lineTo(s.x-s.vx*5,s.y-s.vy*5);ctx.stroke();ctx.restore()});particles.forEach(p=>{ctx.save();ctx.globalAlpha=Math.max(0,p.life/25);ctx.shadowColor='#ffe36e';ctx.shadowBlur=12;circle(p.x,p.y,3+p.life*.04,'#ffe36e');ctx.restore()});ctx.save();ctx.globalAlpha=.18;ctx.fillStyle=playerTeam==="ravens"?"#8cbcff":"#ffe5a2";ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=28;ctx.beginPath();ctx.ellipse(player.x+17,player.y+27,29,35,0,0,Math.PI*2);ctx.fill();ctx.restore();drawKnight(player.x,player.y);
 floatingTexts.forEach(t=>{ctx.save();ctx.globalAlpha=Math.min(1,t.life/14);ctx.font='900 17px system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#182a42';ctx.fillStyle=t.color;ctx.strokeText(t.text,t.x,t.y);ctx.fillText(t.text,t.x,t.y);ctx.restore()});
 ctx.save();ctx.fillStyle='#14243acc';ctx.fillRect(18,672,300,32);ctx.fillStyle="#e8f1ff";ctx.font="bold 13px system-ui";ctx.textAlign="left";ctx.fillText("WING STRIKE",29,692);ctx.fillStyle="#394c62";ctx.fillRect(91,682,88,10);ctx.fillStyle=attackTimer>0?"#ffd45c":"#77e39a";ctx.fillRect(91,682,88*(1-attackTimer/16),10);ctx.fillStyle=player.blocking?"#ffe27a":"#b8c9dc";ctx.fillText(attackTimer>0?"STRIKING":"READY",190,692);ctx.restore();
 
@@ -167,7 +192,14 @@ const vignette=ctx.createRadialGradient(640,360,250,640,360,900);vignette.addCol
 
 }function update(){
  frame++;
- if(respawnTimer>0){respawnTimer--;if(respawnTimer===0){const left=playerTeam==="ravens";player.x=left?90:1155;player.y=585;player.vx=0;player.vy=0;player.hp=1;player.inv=75;floatingTexts.push({x:player.x+17,y:player.y-18,text:"BACK IN THE FIGHT!",life:55,color:"#fff0a6"});updateHud()}return;}
+ if(respawnTimer>0){
+  respawnTimer--;
+  if(respawnTimer===0){
+   const left=playerTeam==="ravens";player.x=left?90:1155;player.y=585;player.vx=0;player.vy=0;player.hp=1;player.inv=75;
+   floatingTexts.push({x:player.x+17,y:player.y-18,text:"BACK IN THE FIGHT!",life:55,color:"#fff0a6"});updateHud();
+  }
+ }
+ if(respawnTimer===0){
  player.blocking=!!keys.shift;player.crouch=false;
  let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
  player.vx+=(dx*0.62-player.vx*0.13)*(player.blocking?0.65:1);
@@ -190,6 +222,7 @@ const vignette=ctx.createRadialGradient(640,360,250,640,360,900);vignette.addCol
  if(player.y>=WORLD_H-player.h-12){player.y=WORLD_H-player.h-12;player.vy=0;player.ground=true}
  if(dx)player.face=dx>0?1:-1;
  if(player.inv>0)player.inv--;if(attackTimer>0)attackTimer--;
+ }
  for(const r of remotePlayers.values()){
   if(r.attackStarted){r.attackStarted=false;const otherTeam=r.team&&r.team!==playerTeam;const rx=r.x+17,ry=r.y+25,px=player.x+17,py=player.y+25;const facing=r.face<0?-1:1;const inFront=(px-rx)*facing>0;if(otherTeam&&respawnTimer===0&&Math.abs(px-rx)<105&&Math.abs(py-ry)<78&&inFront&&player.inv===0){if(!isBlockingFrom(rx)){teamKills[r.team]++;player.hp=0;player.inv=90;respawnTimer=65;floatingTexts.push({x:px,y:py-20,text:"KNOCKED OUT",life:38,color:"#ff7777"});updateHud()}}}
  }
