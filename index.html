@@ -22,7 +22,7 @@ button{border:0;border-radius:10px;padding:8px 13px;background:#e5a93b;color:#2d
 <body><main id="wrap">
 <div id="top"><h1>🐦‍⬛ Raven Platforms</h1><div id="hud">❤ <span id="hp">5</span>　★ <span id="score">0</span>　Wave <span id="wave">1</span> · <span id="netStatus">Connecting…</span> <button id="restart">Restart</button></div></div><div id="teams"><b>CHOOSE YOUR FACTION</b> <button id="ravenTeam" class="team raven">🐦‍⬛ RAVENS</button> <button id="falconTeam" class="team falcon">🦅 FALCONS</button> <span id="teamStatus">You fight for the Ravens</span></div>
 <canvas id="game" width="960" height="540" aria-label="Raven Platforms game"></canvas>
-<div id="help"><b>Controls:</b> A/D or ←/→ = fly left/right · W/S or ↑/↓ = fly up/down · J or click = wing strike · Shift = guard. Ravens and Falcons are equal team members; no leader role. Multiplayer: open this same link on another device.</div>
+<div id="help"><b>Controls:</b> A/D or ←/→ = fly left/right · A/D or ←/→ = move sideways · ↑ or Space = flap upward · J or click = wing strike · Shift = guard. Ravens and Falcons are equal team members; no leader role. Multiplayer: open this same link on another device.</div>
 </main>
 <script>
 const c=document.getElementById('game'),ctx=c.getContext('2d');
@@ -30,7 +30,7 @@ const hpEl=document.getElementById('hp'),scoreEl=document.getElementById('score'
 const MULTIPLAYER_URL='wss://raven-platforms-multiplayer.joserafaellyjr.workers.dev/room?room=main';
 const remotePlayers=new Map();let socket=null;let playerTeam="ravens";
 const keys={};let player,enemies,allies,shots,particles,floatingTexts,score,wave,spawned,gameOver,attackTimer,attackFace,frame,waveBanner;
-const platforms=[{x:0,y:485,w:960,h:55},{x:120,y:390,w:210,h:18},{x:420,y:320,w:190,h:18},{x:690,y:400,w:170,h:18},{x:350,y:455,w:130,h:16}];
+const platforms=[{x:0,y:485,w:960,h:55},{x:90,y:390,w:180,h:18},{x:690,y:390,w:180,h:18},{x:270,y:315,w:165,h:18},{x:525,y:315,w:165,h:18},{x:390,y:240,w:180,h:18}];
 function reset(){player={x:90,y:420,vx:0,vy:0,w:34,h:54,hp:5,ground:false,face:1,inv:0,crouch:false,blocking:false,team:playerTeam};enemies=[];allies=[];for(let i=0;i<3;i++)allies.push({x:35+i*42,y:430,vx:0,vy:0,w:34,h:42,face:1,ground:false,cooldown:30+i*20});shots=[];particles=[];floatingTexts=[];score=0;wave=1;spawned=0;gameOver=false;attackTimer=0;attackFace=1;frame=0;waveBanner=100;updateHud()}
 function updateHud(){hpEl.textContent=player.hp;scoreEl.textContent=score;waveEl.textContent=wave}
 function networkStatus(value){if(netEl)netEl.textContent=value}
@@ -168,12 +168,13 @@ if(gameOver){ctx.fillStyle='#14233dcc';ctx.fillRect(0,0,960,540);ctx.fillStyle='
  frame++;if(gameOver)return;
  player.blocking=!!keys.shift;player.crouch=false;
  let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
- let dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
- const dodge=player.blocking?1.35:1;
- player.vx+=(dx*0.72-player.vx*0.16)*dodge;
- player.vy+=(dy*0.72-player.vy*0.16)*dodge;
+ player.vx+=(dx*0.62-player.vx*0.13)*(player.blocking?0.65:1);
+ player.vy=Math.min(7.5,player.vy+0.34);
+ if((keys.arrowup||keys[" "])&&!player.flapHeld){player.vy=-6.2;player.flapHeld=true;player.flapFX=10}
+ if(!keys.arrowup&&!keys[" "])player.flapHeld=false;
+ if(player.flapFX>0)player.flapFX--;
  player.x=Math.max(8,Math.min(960-player.w-8,player.x+player.vx));
- player.y=Math.max(18,Math.min(960-player.h-18,player.y+player.vy));
+ player.y=Math.max(12,Math.min(540-player.h-12,player.y+player.vy));
  if(dx)player.face=dx>0?1:-1;
  player.ground=false;
  if(player.inv>0)player.inv--;if(attackTimer>0)attackTimer--;
@@ -181,21 +182,24 @@ if(gameOver){ctx.fillStyle='#14233dcc';ctx.fillRect(0,0,960,540);ctx.fillStyle='
  for(const a of allies){
   const target=enemies.filter(e=>!e.dead).sort((u,v)=>Math.hypot(u.x-a.x,u.y-a.y)-Math.hypot(v.x-a.x,v.y-a.y))[0];
   let tx=target?target.x+target.w/2:player.x+Math.sin(frame*.035+allies.indexOf(a)*2)*95;
-  let ty=target?target.y+target.h/2:player.y+Math.cos(frame*.04+allies.indexOf(a)*2)*70;
-  let ax=tx-(a.x+a.w/2),ay=ty-(a.y+a.h/2),al=Math.hypot(ax,ay)||1;
-  a.vx+=(ax/al*2.8-a.vx)*.09;a.vy+=(ay/al*2.4-a.vy)*.09;
-  a.x=Math.max(8,Math.min(960-a.w-8,a.x+a.vx));a.y=Math.max(18,Math.min(520-a.h,a.y+a.vy));
+  let ty=target?target.y+target.h/2:player.y-45+Math.cos(frame*.04+allies.indexOf(a)*2)*35;
+  let ax=tx-(a.x+a.w/2),ay=ty-(a.y+a.h/2);
+  a.vx+=(Math.max(-2.7,Math.min(2.7,ax*.035))-a.vx)*.08;
+  a.vy=Math.min(6,a.vy+.28);
+  if((a.y>ty+20||a.vy>2.2)&&frame%(38+allies.indexOf(a)*9)===0)a.vy=-5.2;
+  a.x=Math.max(8,Math.min(960-a.w-8,a.x+a.vx));a.y=Math.max(12,Math.min(520-a.h-12,a.y+a.vy));
   a.face=a.vx<-.2?-1:1;a.ground=false;a.cooldown--;
   if(target&&al<62&&a.cooldown<=0){target.hp=0;target.dead=true;score+=10;floatingTexts.push({x:target.x+16,y:target.y-8,text:"TEAM +10",life:32,color:"#a8eaff"});updateHud();a.cooldown=65}
  }
  for(const e of enemies){
   const dx=(player.x+player.w/2)-(e.x+e.w/2),dy=(player.y+player.h/2)-(e.y+e.h/2);
   const distance=Math.hypot(dx,dy);e.face=dx<0?-1:1;e.attackCooldown--;
-  let desiredX=dx,desiredY=dy;
-  if(e.mage){if(distance<190){desiredX=-dx;desiredY=-dy*.45}else if(distance>330){desiredX=dx;desiredY=dy}}
-  const len=Math.hypot(desiredX,desiredY)||1,speed=e.mage?1.65:1.9+Math.min(wave*.05,.7);
-  e.vx+=(desiredX/len*speed-e.vx)*.07;e.vy+=(desiredY/len*speed-e.vy)*.07;
-  e.x=Math.max(8,Math.min(960-e.w-8,e.x+e.vx));e.y=Math.max(18,Math.min(520-e.h,e.y+e.vy));
+  const desiredX=e.mage&&distance<190?-dx:dx;
+  const speed=e.mage?1.45:1.85+Math.min(wave*.05,.7);
+  e.vx+=(Math.sign(desiredX)*speed-e.vx)*.055;
+  e.vy=Math.min(6.5,e.vy+.28);
+  if((dy<-45&&e.vy>0)||(e.y>player.y+65&&frame%Math.max(32,58-wave)===0))e.vy=-5.1;
+  e.x=Math.max(8,Math.min(960-e.w-8,e.x+e.vx));e.y=Math.max(12,Math.min(520-e.h-12,e.y+e.vy));
   e.ground=false;
   if(e.mage){
    e.shot--;
