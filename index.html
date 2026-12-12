@@ -160,7 +160,7 @@ function drawEnemy(e){
 function drawAlly(a){
  const old=player,oldAttack=attackTimer;player={...old,x:a.x,y:a.y,face:a.face,team:playerTeam,inv:0,blocking:!!a.blocking};attackTimer=0;drawKnight(a.x,a.y);player=old;attackTimer=oldAttack;
  if(a.attackTimer>0){const f=a.face||1,cx=a.x+17+f*22,cy=a.y+25;ctx.save();ctx.lineCap="round";ctx.shadowColor="#fff17a";ctx.shadowBlur=25;ctx.strokeStyle="#fff7bd";ctx.lineWidth=11;ctx.beginPath();ctx.arc(cx,cy,27,f===1?-.95:Math.PI-.95,f===1?.95:Math.PI+.95);ctx.stroke();ctx.strokeStyle="#ff9e32";ctx.lineWidth=4;ctx.beginPath();ctx.arc(cx,cy,35,f===1?-.8:Math.PI-.8,f===1?.8:Math.PI+.8);ctx.stroke();ctx.restore()}
- ctx.save();ctx.fillStyle="#fff";ctx.font="900 11px system-ui";ctx.textAlign="center";ctx.lineWidth=3;ctx.strokeStyle="#182c48";ctx.strokeText("LV "+(a.level||1),a.x+17,a.y-7);ctx.restore();
+ ctx.save();ctx.fillStyle="#fff";ctx.font="900 11px system-ui";ctx.textAlign="center";ctx.lineWidth=3;ctx.strokeStyle="#182c48";ctx.restore();
 }
 function draw(){ctx.clearRect(0,0,WORLD_W,WORLD_H);ctx.save();ctx.scale(4/3,4/3);
 const sky=ctx.createLinearGradient(0,0,0,540);sky.addColorStop(0,'#4aa8ed');sky.addColorStop(.62,'#c7edff');sky.addColorStop(1,'#f8dfaa');ctx.fillStyle=sky;ctx.fillRect(0,0,960,540);
@@ -259,7 +259,7 @@ const vignette=ctx.createRadialGradient(640,360,250,640,360,900);vignette.addCol
   let ax=tx-(a.x+a.w/2),ay=ty-(a.y+a.h/2),dist=Math.hypot(ax,ay);const trainingBoost=1;
   a.vx+=(Math.max(-4.2,Math.min(4.2,ax*.052))-a.vx)*.13;
   a.vy=Math.max(-6.2,Math.min(6.2,a.vy*.86+Math.max(-.2,Math.min(.2,ay*.022))));
-  if(dist>65&&frame%(26+allies.indexOf(a)*4)===0)a.vy-=3.4;
+  if(dist>65&&frame%(30+allies.indexOf(a)*4)===0)a.vy-=3.4;
   const oldAllyY=a.y;a.x=Math.max(8,Math.min(WORLD_W-a.w-8,a.x+a.vx));a.y=Math.max(45,Math.min(WORLD_H-a.h-12,a.y+a.vy));landOnPlatforms(a,oldAllyY);
   a.face=ax<0?-1:1;a.cooldown--;
   a.blocking=!!(target&&dist<88&&dist>28&&((frame+allies.indexOf(a)*17)%100)<32);
@@ -283,13 +283,13 @@ const vignette=ctx.createRadialGradient(640,360,250,640,360,900);vignette.addCol
   const distance=target?Math.hypot(dx,dy):999;
   e.face=dx<0?-1:1;e.blocking=!!(target&&distance<88&&distance>28&&((frame+enemies.indexOf(e)*19)%100)<32);e.attackCooldown--;
   const desiredX=dx;
-  const speed=2.25;
-  e.vx+=(Math.max(-speed,Math.min(speed,desiredX*.035))-e.vx)*.07;
-  e.vy=Math.max(-5.5,Math.min(5.5,e.vy*.9+Math.max(-.16,Math.min(.16,dy*.018))));
-  if(distance>80&&frame%42===0)e.vy-=2.5;
+  const speed=4.2;
+  e.vx+=(Math.max(-speed,Math.min(speed,desiredX*.052))-e.vx)*.13;
+  e.vy=Math.max(-5.5,Math.min(5.5,e.vy*.86+Math.max(-.2,Math.min(.2,dy*.022))));
+  if(distance>80&&frame%(30+enemies.indexOf(e)*4)===0)e.vy-=3.4;
   const oldEnemyY=e.y;e.x=Math.max(8,Math.min(WORLD_W-e.w-8,e.x+e.vx));e.y=Math.max(45,Math.min(WORLD_H-e.h-12,e.y+e.vy));landOnPlatforms(e,oldEnemyY);
-  if(target&&distance<58&&e.attackCooldown<=0){
-   e.attackTimer=14;
+  if(target&&distance<66&&e.attackCooldown<=0){
+   e.attackTimer=18;
    if(target.kind==="player"){
     if(player.inv===0&&respawnTimer===0){
      if(!isBlockingFrom(e.x+e.w/2)){teamKills[e.team]++;player.hp=0;player.inv=90;respawnTimer=1e9;floatingTexts.push({x:player.x+17,y:player.y-8,text:"KNOCKED OUT",life:38,color:"#ff7777"});updateHud()}
@@ -300,7 +300,7 @@ const vignette=ctx.createRadialGradient(640,360,250,640,360,900);vignette.addCol
    }else{floatingTexts.push({x:target.x,y:target.y-10,text:"BLOCKED!",life:28,color:"#ffe27a"});
     for(let k=0;k<6;k++)particles.push({x:target.x+17,y:target.y+20,vx:(Math.random()-.5)*5,vy:-Math.random()*4,life:20});
    }
-   e.attackCooldown=72;
+   e.attackCooldown=52;
   }
  }
  enemies=enemies.filter(e=>!e.dead);
