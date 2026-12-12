@@ -20,19 +20,19 @@ button{border:0;border-radius:10px;padding:8px 13px;background:#e5a93b;color:#2d
 </style>
 </head>
 <body><main id="wrap">
-<div id="top"><h1>🐦‍⬛ Raven Platforms</h1><div id="hud">❤ <span id="hp">5</span>　★ <span id="score">0</span>　Wave <span id="wave">1</span> · <span id="netStatus">Connecting…</span> <button id="restart">Restart</button></div></div><div id="teams"><b>CHOOSE YOUR FACTION</b> <button id="ravenTeam" class="team raven">🐦‍⬛ RAVENS</button> <button id="falconTeam" class="team falcon">🦅 FALCONS</button> <span id="teamStatus">You fight for the Ravens</span></div>
-<canvas id="game" width="960" height="540" aria-label="Raven Platforms game"></canvas>
+<div id="top"><h1>🐦‍⬛ Raven Platforms</h1><div id="hud">❤ <span id="hp">1</span>　★ <span id="score">0</span>　⚔ <span id="teamScore">0–0</span> · <span id="netStatus">Connecting…</span> <button id="restart">Restart</button></div></div><div id="teams"><b>CHOOSE YOUR FACTION</b> <button id="ravenTeam" class="team raven">🐦‍⬛ RAVENS</button> <button id="falconTeam" class="team falcon">🦅 FALCONS</button> <span id="teamStatus">You fight for the Ravens</span></div>
+<canvas id="game" width="1280" height="720" aria-label="Raven Platforms game"></canvas>
 <div id="help"><b>Controls:</b> A/D or ←/→ = fly left/right · A/D or ←/→ = move sideways · ↑ or Space = flap upward · J or click = wing strike · Shift = guard. Ravens and Falcons are equal team members; no leader role. Multiplayer: open this same link on another device.</div>
 </main>
 <script>
 const c=document.getElementById('game'),ctx=c.getContext('2d');
-const hpEl=document.getElementById('hp'),scoreEl=document.getElementById('score'),waveEl=document.getElementById('wave'),netEl=document.getElementById('netStatus');
+const hpEl=document.getElementById('hp'),scoreEl=document.getElementById('score'),teamScoreEl=document.getElementById('teamScore'),netEl=document.getElementById('netStatus');
 const MULTIPLAYER_URL='wss://raven-platforms-multiplayer.joserafaellyjr.workers.dev/room?room=main';
 const remotePlayers=new Map();let socket=null;let playerTeam="ravens";
-const keys={};let player,enemies,allies,shots,particles,floatingTexts,score,wave,spawned,gameOver,attackTimer,attackFace,frame,waveBanner;
-const platforms=[{x:0,y:485,w:960,h:55},{x:90,y:390,w:180,h:18},{x:690,y:390,w:180,h:18},{x:270,y:315,w:165,h:18},{x:525,y:315,w:165,h:18},{x:390,y:240,w:180,h:18}];
-function reset(){player={x:90,y:420,vx:0,vy:0,w:34,h:54,hp:5,ground:false,face:1,inv:0,crouch:false,blocking:false,team:playerTeam};enemies=[];allies=[];for(let i=0;i<3;i++)allies.push({x:35+i*42,y:430,vx:0,vy:0,w:34,h:42,face:1,ground:false,cooldown:30+i*20});shots=[];particles=[];floatingTexts=[];score=0;wave=1;spawned=0;gameOver=false;attackTimer=0;attackFace=1;frame=0;waveBanner=100;updateHud()}
-function updateHud(){hpEl.textContent=player.hp;scoreEl.textContent=score;waveEl.textContent=wave}
+const keys={};let player,enemies,allies,shots,particles,floatingTexts,score,teamKills,respawnTimer,attackTimer,attackFace,frame;
+const WORLD_W=1280,WORLD_H=720; const platforms=[{x:0,y:675,w:1280,h:45},{x:95,y:555,w:250,h:20},{x:935,y:555,w:250,h:20},{x:300,y:445,w:220,h:20},{x:760,y:445,w:220,h:20},{x:515,y:330,w:250,h:20},{x:120,y:270,w:150,h:18},{x:1010,y:270,w:150,h:18}];
+function reset(){player={x:playerTeam==="ravens"?90:1155,y:590,vx:0,vy:0,w:34,h:54,hp:1,ground:false,face:playerTeam==="ravens"?1:-1,inv:0,crouch:false,blocking:false,team:playerTeam};enemies=[];allies=[];for(let i=0;i<5;i++)allies.push({x:(playerTeam==="ravens"?35:1210)-i*18,y:590-i*12,vx:0,vy:0,w:34,h:42,face:playerTeam==="ravens"?1:-1,ground:false,cooldown:30+i*15});shots=[];particles=[];floatingTexts=[];score=0;teamKills={ravens:0,falcons:0};respawnTimer=0;gameOver=false;attackTimer=0;attackFace=1;frame=0;updateHud()}
+function updateHud(){hpEl.textContent=player.hp;scoreEl.textContent=score;teamScoreEl.textContent=teamKills.ravens+"–"+teamKills.falcons}
 function networkStatus(value){if(netEl)netEl.textContent=value}
 function chooseTeam(team){playerTeam=team;player.team=team;document.getElementById("ravenTeam").classList.toggle("selected",team==="ravens");document.getElementById("falconTeam").classList.toggle("selected",team==="falcons");document.getElementById("teamStatus").textContent=team==="ravens"?"You fight for the Ravens":"You fight for the Falcons";}
 function connectMultiplayer(){
@@ -47,7 +47,7 @@ function connectMultiplayer(){
     for(const p of packet.players||[])if(p&&p.id)remotePlayers.set(p.id,p);
     networkStatus('Online · '+(remotePlayers.size+1));
    }else if(packet.type==='join'||packet.type==='state'){
-    const p=packet.player;if(p&&p.id){remotePlayers.set(p.id,p);networkStatus('Online · '+(remotePlayers.size+1))}
+    const p=packet.player;if(p&&p.id){const old=remotePlayers.get(p.id);remotePlayers.set(p.id,{...p,x:old?.x??p.x,y:old?.y??p.y,targetX:p.x,targetY:p.y});networkStatus('Online · '+(remotePlayers.size+1))}
    }else if(packet.type==='leave'){
     remotePlayers.delete(packet.id);networkStatus('Online · '+(remotePlayers.size+1));
    }
@@ -68,9 +68,9 @@ function isBlockingFrom(sourceX){
 }
 function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
 function circle(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
-function spawn(){const mage=Math.random()<.35;enemies.push({x:Math.random()<.5?10:910,y:430,vx:0,vy:0,w:34,h:46,hp:1,mage,team:playerTeam==="ravens"?"falcons":"ravens",shot:90+Math.random()*70,face:1,ground:false,jumpCooldown:20+Math.random()*30,attackCooldown:25,attackWindup:0,attackTimer:0,stun:0});spawned++}
+function spawn(team){team=team||(playerTeam==="ravens"?"falcons":"ravens");const left=team==="ravens",mage=Math.random()<.2;enemies.push({x:left?30+Math.random()*160:1090+Math.random()*160,y:590-Math.random()*90,vx:0,vy:0,w:34,h:46,hp:1,mage,team,shot:90+Math.random()*70,face:left?1:-1,ground:false,jumpCooldown:20+Math.random()*30,attackCooldown:25,attackWindup:0,attackTimer:0,stun:0});}
 function slash(){
- if(attackTimer>0||gameOver)return;
+ if(attackTimer>0||respawnTimer>0)return;
  attackTimer=16;attackFace=player.face;
  for(const e of enemies){
   const dx=(e.x+e.w/2)-(player.x+player.w/2),dy=(e.y+e.h/2)-(player.y+player.h/2);
@@ -81,7 +81,7 @@ function slash(){
  }
  updateHud();
 }
-function jump(){if(player.ground&&!gameOver&&!player.blocking){player.vy=-12;player.ground=false}}
+function jump(){if(!respawnTimer&&!player.blocking){player.vy=-12;player.ground=false}}
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if([' ','arrowup','arrowleft','arrowright','shift'].includes(e.key.toLowerCase()))e.preventDefault();if([' ','w','arrowup'].includes(e.key.toLowerCase()))jump();if(e.key.toLowerCase()==='j')slash();if(gameOver&&e.key.toLowerCase()==='r')reset()});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.code==='ShiftLeft'||e.code==='ShiftRight')keys.shift=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
@@ -123,7 +123,7 @@ function drawAlly(a){
  const old=player,oldAttack=attackTimer;player={...old,x:a.x,y:a.y,face:a.face,team:playerTeam,inv:0,blocking:false};attackTimer=0;drawKnight(a.x,a.y);player=old;attackTimer=oldAttack;
  ctx.save();ctx.fillStyle="#e9f7ff";ctx.font="bold 10px system-ui";ctx.textAlign="center";ctx.fillText("ALLY",a.x+17,a.y-5);ctx.restore();
 }
-function draw(){ctx.clearRect(0,0,960,540);
+function draw(){ctx.clearRect(0,0,WORLD_W,WORLD_H);ctx.save();ctx.scale(4/3,4/3);
 const sky=ctx.createLinearGradient(0,0,0,540);sky.addColorStop(0,'#4aa8ed');sky.addColorStop(.62,'#c7edff');sky.addColorStop(1,'#f8dfaa');ctx.fillStyle=sky;ctx.fillRect(0,0,960,540);
 
 // Distant mountains and a grand castle give the arena depth.
@@ -144,6 +144,7 @@ const sun=ctx.createRadialGradient(820,90,8,820,90,62);sun.addColorStop(0,'#fff9
 ctx.fillStyle='#9eafbd';ctx.fillRect(0,300,960,155);ctx.fillStyle='#d9e0e2';ctx.fillRect(0,314,960,128);for(let x=12;x<960;x+=48){ctx.fillStyle='#8398a9';ctx.fillRect(x,294,28,28);ctx.fillStyle='#e8eef0';ctx.fillRect(x+4,298,20,12)}
 for(const tx of [24,855]){ctx.fillStyle='#7d91a4';ctx.fillRect(tx,244,82,210);ctx.fillStyle='#dfe7e9';ctx.fillRect(tx+8,254,66,190);ctx.fillStyle='#73899b';ctx.fillRect(tx-8,230,98,24);for(let j=0;j<4;j++)ctx.fillRect(tx+j*25,213,15,20);ctx.fillStyle='#536b80';ctx.fillRect(tx+33,315,16,48);ctx.fillStyle='#6a8294';ctx.fillRect(tx+18,280,12,24);ctx.fillRect(tx+52,280,12,24)}
 ctx.fillStyle='#4e9b52';ctx.fillRect(0,465,960,75);ctx.fillStyle='#78c85e';ctx.fillRect(0,456,960,17);ctx.fillStyle='#b9e77a';for(let x=0;x<960;x+=24)ctx.fillRect(x,457+(x%3)*2,9,3);
+ctx.restore();
 platforms.forEach((p,i)=>{
  ctx.save();ctx.shadowColor='#243a42';ctx.shadowBlur=9;ctx.shadowOffsetY=5;
  ctx.fillStyle='#514b53';ctx.fillRect(p.x,p.y+5,p.w,p.h);
@@ -157,15 +158,16 @@ platforms.forEach((p,i)=>{
 ctx.fillStyle='#594b43';ctx.fillRect(112,260,5,55);ctx.fillStyle='#d94e4e';ctx.beginPath();ctx.moveTo(117,263);ctx.lineTo(150,273);ctx.lineTo(117,284);ctx.fill();ctx.fillStyle='#594b43';ctx.fillRect(840,260,5,55);ctx.fillStyle='#e7bd4d';ctx.beginPath();ctx.moveTo(840,263);ctx.lineTo(873,273);ctx.lineTo(840,284);ctx.fill();
 enemies.forEach(drawEnemy);allies.forEach(drawAlly);remotePlayers.forEach(drawRemoteKnight);shots.forEach(s=>{ctx.save();ctx.shadowColor='#b76bff';ctx.shadowBlur=22;ctx.fillStyle='#a76aff';ctx.beginPath();ctx.arc(s.x,s.y,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f4eaff';ctx.beginPath();ctx.arc(s.x-2,s.y-2,3,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#d9b8ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(s.x-s.vx*2,s.y-s.vy*2);ctx.lineTo(s.x-s.vx*5,s.y-s.vy*5);ctx.stroke();ctx.restore()});particles.forEach(p=>{ctx.save();ctx.globalAlpha=Math.max(0,p.life/25);ctx.shadowColor='#ffe36e';ctx.shadowBlur=12;circle(p.x,p.y,3+p.life*.04,'#ffe36e');ctx.restore()});drawKnight(player.x,player.y);
 floatingTexts.forEach(t=>{ctx.save();ctx.globalAlpha=Math.min(1,t.life/14);ctx.font='900 17px system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#182a42';ctx.fillStyle=t.color;ctx.strokeText(t.text,t.x,t.y);ctx.fillText(t.text,t.x,t.y);ctx.restore()});
-ctx.save();ctx.fillStyle='#14243acc';ctx.fillRect(18,492,300,32);ctx.fillStyle='#e8f1ff';ctx.font='bold 13px system-ui';ctx.textAlign='left';ctx.fillText('WING STRIKE',29,512);ctx.fillStyle='#394c62';ctx.fillRect(91,502,88,10);ctx.fillStyle=attackTimer>0?'#ffd45c':'#77e39a';ctx.fillRect(91,502,88*(1-attackTimer/16),10);ctx.fillStyle=player.blocking?'#ffe27a':'#b8c9dc';ctx.fillText(attackTimer>0?'FLAPPING':'READY',190,512);ctx.restore();
-if(waveBanner>0&&!gameOver){ctx.save();ctx.globalAlpha=Math.min(1,waveBanner/25);ctx.fillStyle='#172b48cc';ctx.fillRect(370,28,220,48);ctx.fillStyle='#fff0a6';ctx.font='900 25px system-ui';ctx.textAlign='center';ctx.fillText('WAVE '+wave,480,60);ctx.restore()}
+ctx.save();ctx.fillStyle='#14243acc';ctx.fillRect(18,672,300,32);ctx.fillStyle="#e8f1ff";ctx.font="bold 13px system-ui";ctx.textAlign="left";ctx.fillText("WING STRIKE",29,692);ctx.fillStyle="#394c62";ctx.fillRect(91,682,88,10);ctx.fillStyle=attackTimer>0?"#ffd45c":"#77e39a";ctx.fillRect(91,682,88*(1-attackTimer/16),10);ctx.fillStyle=player.blocking?"#ffe27a":"#b8c9dc";ctx.fillText(attackTimer>0?"STRIKING":"READY",190,692);ctx.restore();
+
 if(player.blocking){ctx.save();ctx.globalAlpha=.18;ctx.fillStyle='#ffe58a';ctx.beginPath();ctx.arc(player.x+17,player.y+25,32,0,Math.PI*2);ctx.fill();ctx.restore()}
 
 // Soft edge vignette makes the bright playfield feel less flat.
-const vignette=ctx.createRadialGradient(480,260,180,480,260,620);vignette.addColorStop(0,'#14243a00');vignette.addColorStop(1,'#14243a55');ctx.fillStyle=vignette;ctx.fillRect(0,0,960,540);
+const vignette=ctx.createRadialGradient(640,360,250,640,360,900);vignette.addColorStop(0,"#14243a00");vignette.addColorStop(1,"#14243a55");ctx.fillStyle=vignette;ctx.fillRect(0,0,WORLD_W,WORLD_H);
 if(gameOver){ctx.fillStyle='#14233dcc';ctx.fillRect(0,0,960,540);ctx.fillStyle='white';ctx.textAlign='center';ctx.font='bold 48px system-ui';ctx.fillText('Castle Overrun!',480,245);ctx.font='24px system-ui';ctx.fillText('Press R or Restart to try again',480,292)}
 }function update(){
- frame++;if(gameOver)return;
+ frame++;
+ if(respawnTimer>0){respawnTimer--;if(respawnTimer===0){const left=playerTeam==="ravens";player.x=left?90:1155;player.y=585;player.vx=0;player.vy=0;player.hp=1;player.inv=75;floatingTexts.push({x:player.x+17,y:player.y-18,text:"BACK IN THE FIGHT!",life:55,color:"#fff0a6"});updateHud()}return;}
  player.blocking=!!keys.shift;player.crouch=false;
  let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
  player.vx+=(dx*0.62-player.vx*0.13)*(player.blocking?0.65:1);
@@ -173,9 +175,9 @@ if(gameOver){ctx.fillStyle='#14233dcc';ctx.fillRect(0,0,960,540);ctx.fillStyle='
  if((keys.arrowup||keys[" "])&&!player.flapHeld){player.vy=-6.2;player.flapHeld=true;player.flapFX=10}
  if(!keys.arrowup&&!keys[" "])player.flapHeld=false;
  if(player.flapFX>0)player.flapFX--;
- player.x=Math.max(8,Math.min(960-player.w-8,player.x+player.vx));
+ player.x=Math.max(8,Math.min(WORLD_W-player.w-8,player.x+player.vx));
  const previousPlayerY=player.y;
- player.y=Math.max(12,Math.min(540-player.h-12,player.y+player.vy));
+ player.y=Math.max(12,Math.min(WORLD_H-player.h-12,player.y+player.vy));
  player.ground=false;
  // Land on platform tops while descending; flapping still works in midair.
  if(player.vy>=0){
@@ -185,10 +187,10 @@ if(gameOver){ctx.fillStyle='#14233dcc';ctx.fillRect(0,0,960,540);ctx.fillStyle='
    }
   }
  }
- if(player.y>=540-player.h-12){player.y=540-player.h-12;player.vy=0;player.ground=true}
+ if(player.y>=WORLD_H-player.h-12){player.y=WORLD_H-player.h-12;player.vy=0;player.ground=true}
  if(dx)player.face=dx>0?1:-1;
  if(player.inv>0)player.inv--;if(attackTimer>0)attackTimer--;
- if(spawned<5+wave*2&&frame%Math.max(45,85-wave*3)===0)spawn();
+ if(frame%90===0&&enemies.length<18)spawn();if(frame%150===0&&allies.length<9)allies.push({x:playerTeam==="ravens"?45:1200,y:575,vx:0,vy:0,w:34,h:42,face:playerTeam==="ravens"?1:-1,ground:false,cooldown:35});
  for(const a of allies){
   const target=enemies.filter(e=>!e.dead).sort((u,v)=>Math.hypot(u.x-a.x,u.y-a.y)-Math.hypot(v.x-a.x,v.y-a.y))[0];
   let tx=target?target.x+target.w/2:player.x+Math.sin(frame*.035+allies.indexOf(a)*2)*95;
@@ -209,13 +211,13 @@ if(gameOver){ctx.fillStyle='#14233dcc';ctx.fillRect(0,0,960,540);ctx.fillStyle='
   e.vx+=(Math.sign(desiredX)*speed-e.vx)*.055;
   e.vy=Math.min(6.5,e.vy+.28);
   if((dy<-45&&e.vy>0)||(e.y>player.y+65&&frame%Math.max(32,58-wave)===0))e.vy=-5.1;
-  e.x=Math.max(8,Math.min(960-e.w-8,e.x+e.vx));e.y=Math.max(12,Math.min(520-e.h-12,e.y+e.vy));
+  e.x=Math.max(8,Math.min(WORLD_W-e.w-8,e.x+e.vx));e.y=Math.max(12,Math.min(WORLD_H-e.h-12,e.y+e.vy));
   e.ground=false;
   if(e.mage){
    e.shot--;
    if(e.shot<=0){const sx=e.x+e.w/2,sy=e.y+e.h/2,leadX=dx-player.vx*10,leadY=dy-player.vy*8,length=Math.hypot(leadX,leadY)||1,speedShot=4.1+Math.min(wave*.08,1);shots.push({x:sx,y:sy,sourceX:sx,vx:leadX/length*speedShot,vy:leadY/length*speedShot,life:160});e.shot=Math.max(75,135-wave*2)}
   }else if(distance<58&&e.attackCooldown<=0){
-   if(player.inv===0){if(!isBlockingFrom(e.x+e.w/2)){player.hp--;player.inv=48;floatingTexts.push({x:player.x+17,y:player.y-8,text:"-1 HP",life:38,color:"#ff7777"});updateHud()}else floatingTexts.push({x:player.x+17,y:player.y-8,text:"DODGED!",life:30,color:"#ffe27a"})}
+   if(player.inv===0){if(!isBlockingFrom(e.x+e.w/2)){teamKills[e.team]++;player.hp=0;respawnTimer=65;floatingTexts.push({x:player.x+17,y:player.y-8,text:"KNOCKED OUT",life:38,color:"#ff7777"});updateHud()}else floatingTexts.push({x:player.x+17,y:player.y-8,text:"BLOCKED!",life:30,color:"#ffe27a"})}
    e.attackCooldown=75;
   }
  }
@@ -223,21 +225,19 @@ if(gameOver){ctx.fillStyle='#14233dcc';ctx.fillRect(0,0,960,540);ctx.fillStyle='
  for(const shot of shots){
   shot.x+=shot.vx;shot.y+=shot.vy;shot.life--;
   if(Math.abs(shot.x-(player.x+player.w/2))<23&&Math.abs(shot.y-(player.y+player.h/2))<28&&player.inv===0){
-   if(!isBlockingFrom(shot.sourceX)){player.hp--;player.inv=55;floatingTexts.push({x:player.x+17,y:player.y-8,text:'-1 HP',life:38,color:'#ff7777'});updateHud()}else{floatingTexts.push({x:player.x+17,y:player.y-8,text:'BLOCKED!',life:30,color:'#ffe27a'})}
+   if(!isBlockingFrom(shot.sourceX)){teamKills[playerTeam==="ravens"?"falcons":"ravens"]++;player.hp=0;respawnTimer=65;floatingTexts.push({x:player.x+17,y:player.y-8,text:"KNOCKED OUT",life:38,color:"#ff7777"});updateHud()}else{floatingTexts.push({x:player.x+17,y:player.y-8,text:"BLOCKED!",life:30,color:"#ffe27a"})}
    shot.dead=true;
   }
  }
  shots=shots.filter(shot=>!shot.dead&&shot.life>0&&shot.x>-10&&shot.x<970&&shot.y>-20&&shot.y<560);
  particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.life--});particles=particles.filter(p=>p.life>0);
  floatingTexts.forEach(t=>{t.y-=.65;t.life--});floatingTexts=floatingTexts.filter(t=>t.life>0);
- if(spawned>=5+wave*2&&enemies.length===0){wave++;spawned=0;waveBanner=100;floatingTexts.push({x:480,y:170,text:'WAVE '+wave,life:90,color:'#fff0a6'});updateHud()}
- if(waveBanner>0)waveBanner--;
- if(player.hp<=0)gameOver=true;
+ 
 }
 function loop(){update();
- if(frame%6===0&&socket&&socket.readyState===WebSocket.OPEN){
+ if(frame%3===0&&socket&&socket.readyState===WebSocket.OPEN){
   try{socket.send(JSON.stringify({type:'state',x:player.x,y:player.y,face:player.face,attack:attackTimer>0,crouch:player.crouch,blocking:player.blocking,team:playerTeam}))}catch{}
  }
- draw();requestAnimationFrame(loop)}
+ remotePlayers.forEach(p=>{if(p.targetX!==undefined){p.x+=(p.targetX-p.x)*.32;p.y+=(p.targetY-p.y)*.32}});draw();requestAnimationFrame(loop)}
 reset();chooseTeam("ravens");connectMultiplayer();loop();
 </script></body></html>
