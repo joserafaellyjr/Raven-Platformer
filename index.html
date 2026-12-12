@@ -22,7 +22,7 @@ button{border:0;border-radius:10px;padding:8px 13px;background:#e5a93b;color:#2d
 <body><main id="wrap">
 <div id="top"><h1>🐦‍⬛ Raven Platforms</h1><div id="hud">❤ <span id="hp">5</span>　★ <span id="score">0</span>　Wave <span id="wave">1</span> · <span id="netStatus">Connecting…</span> <button id="restart">Restart</button></div></div><div id="teams"><b>CHOOSE YOUR FACTION</b> <button id="ravenTeam" class="team raven">🐦‍⬛ RAVENS</button> <button id="falconTeam" class="team falcon">🦅 FALCONS</button> <span id="teamStatus">You fight for the Ravens</span></div>
 <canvas id="game" width="960" height="540" aria-label="Raven Platforms game"></canvas>
-<div id="help"><b>Controls:</b> A/D or ←/→ move · W/↑/Space jump · J or click = energy slash · Hold Shift = crouch and block attacks coming from the direction you face (your shield glows while guarding). Multiplayer: open this same link on another device to see each other in the shared room.</div>
+<div id="help"><b>Controls:</b> A/D or ←/→ = fly left/right · W/S or ↑/↓ = fly up/down · J or click = wing strike · Shift = quick dodge. Ravens and Falcons are equal team members; no leader role. Multiplayer: open this same link on another device.</div>
 </main>
 <script>
 const c=document.getElementById('game'),ctx=c.getContext('2d');
@@ -157,66 +157,53 @@ platforms.forEach((p,i)=>{
 ctx.fillStyle='#594b43';ctx.fillRect(112,260,5,55);ctx.fillStyle='#d94e4e';ctx.beginPath();ctx.moveTo(117,263);ctx.lineTo(150,273);ctx.lineTo(117,284);ctx.fill();ctx.fillStyle='#594b43';ctx.fillRect(840,260,5,55);ctx.fillStyle='#e7bd4d';ctx.beginPath();ctx.moveTo(840,263);ctx.lineTo(873,273);ctx.lineTo(840,284);ctx.fill();
 enemies.forEach(drawEnemy);allies.forEach(drawAlly);remotePlayers.forEach(drawRemoteKnight);shots.forEach(s=>{ctx.save();ctx.shadowColor='#b76bff';ctx.shadowBlur=22;ctx.fillStyle='#a76aff';ctx.beginPath();ctx.arc(s.x,s.y,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f4eaff';ctx.beginPath();ctx.arc(s.x-2,s.y-2,3,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#d9b8ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(s.x-s.vx*2,s.y-s.vy*2);ctx.lineTo(s.x-s.vx*5,s.y-s.vy*5);ctx.stroke();ctx.restore()});particles.forEach(p=>{ctx.save();ctx.globalAlpha=Math.max(0,p.life/25);ctx.shadowColor='#ffe36e';ctx.shadowBlur=12;circle(p.x,p.y,3+p.life*.04,'#ffe36e');ctx.restore()});drawKnight(player.x,player.y);
 floatingTexts.forEach(t=>{ctx.save();ctx.globalAlpha=Math.min(1,t.life/14);ctx.font='900 17px system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#182a42';ctx.fillStyle=t.color;ctx.strokeText(t.text,t.x,t.y);ctx.fillText(t.text,t.x,t.y);ctx.restore()});
-ctx.save();ctx.fillStyle='#14243acc';ctx.fillRect(18,492,300,32);ctx.fillStyle='#e8f1ff';ctx.font='bold 13px system-ui';ctx.textAlign='left';ctx.fillText('SWORD',29,512);ctx.fillStyle='#394c62';ctx.fillRect(91,502,88,10);ctx.fillStyle=attackTimer>0?'#ffd45c':'#77e39a';ctx.fillRect(91,502,88*(1-attackTimer/16),10);ctx.fillStyle=player.blocking?'#ffe27a':'#b8c9dc';ctx.fillText(player.blocking?'BLOCKING':'READY',190,512);ctx.restore();
+ctx.save();ctx.fillStyle='#14243acc';ctx.fillRect(18,492,300,32);ctx.fillStyle='#e8f1ff';ctx.font='bold 13px system-ui';ctx.textAlign='left';ctx.fillText('WING STRIKE',29,512);ctx.fillStyle='#394c62';ctx.fillRect(91,502,88,10);ctx.fillStyle=attackTimer>0?'#ffd45c':'#77e39a';ctx.fillRect(91,502,88*(1-attackTimer/16),10);ctx.fillStyle=player.blocking?'#ffe27a':'#b8c9dc';ctx.fillText(attackTimer>0?'FLAPPING':'READY',190,512);ctx.restore();
 if(waveBanner>0&&!gameOver){ctx.save();ctx.globalAlpha=Math.min(1,waveBanner/25);ctx.fillStyle='#172b48cc';ctx.fillRect(370,28,220,48);ctx.fillStyle='#fff0a6';ctx.font='900 25px system-ui';ctx.textAlign='center';ctx.fillText('WAVE '+wave,480,60);ctx.restore()}
-if(player.blocking){ctx.save();ctx.globalAlpha=.18;ctx.fillStyle='#ffe58a';ctx.fillRect(player.face===1?player.x+31:player.x-20,player.y-10,22,player.h+18);ctx.restore()}
+if(player.blocking){ctx.save();ctx.globalAlpha=.18;ctx.fillStyle='#ffe58a';ctx.beginPath();ctx.arc(player.x+17,player.y+25,32,0,Math.PI*2);ctx.fill();ctx.restore()}
 
 // Soft edge vignette makes the bright playfield feel less flat.
 const vignette=ctx.createRadialGradient(480,260,180,480,260,620);vignette.addColorStop(0,'#14243a00');vignette.addColorStop(1,'#14243a55');ctx.fillStyle=vignette;ctx.fillRect(0,0,960,540);
 if(gameOver){ctx.fillStyle='#14233dcc';ctx.fillRect(0,0,960,540);ctx.fillStyle='white';ctx.textAlign='center';ctx.font='bold 48px system-ui';ctx.fillText('Castle Overrun!',480,245);ctx.font='24px system-ui';ctx.fillText('Press R or Restart to try again',480,292)}
 }function update(){
  frame++;if(gameOver)return;
- player.blocking=!!keys.shift;player.crouch=player.blocking;
- let dir=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
- player.vx=dir*(player.blocking?1.7:4.2);if(dir&&!player.blocking)player.face=dir;
- player.x=Math.max(0,Math.min(960-player.w,player.x+player.vx));
- player.vy+=.55;let oldY=player.y;player.y+=player.vy;player.ground=false;
- for(const p of platforms){if(player.vy>=0&&oldY+player.h<=p.y&&player.y+player.h>=p.y&&player.x+player.w>p.x&&player.x<p.x+p.w){player.y=p.y-player.h;player.vy=0;player.ground=true}}
- if(player.y>560){player.hp--;player.x=70;player.y=350;player.vy=0;player.inv=90;updateHud()}
+ player.blocking=!!keys.shift;player.crouch=false;
+ let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
+ let dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
+ const dodge=player.blocking?1.35:1;
+ player.vx+=(dx*0.72-player.vx*0.16)*dodge;
+ player.vy+=(dy*0.72-player.vy*0.16)*dodge;
+ player.x=Math.max(8,Math.min(960-player.w-8,player.x+player.vx));
+ player.y=Math.max(18,Math.min(960-player.h-18,player.y+player.vy));
+ if(dx)player.face=dx>0?1:-1;
+ player.ground=false;
  if(player.inv>0)player.inv--;if(attackTimer>0)attackTimer--;
  if(spawned<5+wave*2&&frame%Math.max(45,85-wave*3)===0)spawn();
  for(const a of allies){
-  const offset=allies.indexOf(a)-1,targetX=player.x-48+offset*35,delta=targetX-a.x;
-  a.vx=Math.abs(delta)>12?Math.sign(delta)*2.1:0;a.x=Math.max(0,Math.min(960-a.w,a.x+a.vx));a.face=delta<0?-1:1;
-  if(player.y+player.h<a.y&&a.ground&&Math.abs(delta)<100){a.vy=-9;a.ground=false}
-  a.vy+=.48;a.y+=a.vy;a.ground=false;
-  for(const p of platforms){if(a.vy>=0&&a.y+a.h>=p.y&&a.y+a.h-a.vy<=p.y&&a.x+a.w>p.x&&a.x<p.x+p.w){a.y=p.y-a.h;a.vy=0;a.ground=true}}
-  a.cooldown--;if(a.cooldown<=0){const target=enemies.find(e=>Math.abs(e.x-a.x)<190&&Math.abs(e.y-a.y)<100);if(target){target.hp=0;target.dead=true;score+=target.mage?20:10;floatingTexts.push({x:target.x+16,y:target.y-8,text:"ALLY +10",life:32,color:"#a8eaff"});updateHud()}a.cooldown=75}
+  const target=enemies.filter(e=>!e.dead).sort((u,v)=>Math.hypot(u.x-a.x,u.y-a.y)-Math.hypot(v.x-a.x,v.y-a.y))[0];
+  let tx=target?target.x+target.w/2:player.x+Math.sin(frame*.035+allies.indexOf(a)*2)*95;
+  let ty=target?target.y+target.h/2:player.y+Math.cos(frame*.04+allies.indexOf(a)*2)*70;
+  let ax=tx-(a.x+a.w/2),ay=ty-(a.y+a.h/2),al=Math.hypot(ax,ay)||1;
+  a.vx+=(ax/al*2.8-a.vx)*.09;a.vy+=(ay/al*2.4-a.vy)*.09;
+  a.x=Math.max(8,Math.min(960-a.w-8,a.x+a.vx));a.y=Math.max(18,Math.min(520-a.h,a.y+a.vy));
+  a.face=a.vx<-.2?-1:1;a.ground=false;a.cooldown--;
+  if(target&&al<62&&a.cooldown<=0){target.hp=0;target.dead=true;score+=10;floatingTexts.push({x:target.x+16,y:target.y-8,text:"TEAM +10",life:32,color:"#a8eaff"});updateHud();a.cooldown=65}
  }
  for(const e of enemies){
   const dx=(player.x+player.w/2)-(e.x+e.w/2),dy=(player.y+player.h/2)-(e.y+e.h/2);
-  const distance=Math.abs(dx);e.face=dx<0?-1:1;e.jumpCooldown--;e.attackCooldown--;
+  const distance=Math.hypot(dx,dy);e.face=dx<0?-1:1;e.attackCooldown--;
+  let desiredX=dx,desiredY=dy;
+  if(e.mage){if(distance<190){desiredX=-dx;desiredY=-dy*.45}else if(distance>330){desiredX=dx;desiredY=dy}}
+  const len=Math.hypot(desiredX,desiredY)||1,speed=e.mage?1.65:1.9+Math.min(wave*.05,.7);
+  e.vx+=(desiredX/len*speed-e.vx)*.07;e.vy+=(desiredY/len*speed-e.vy)*.07;
+  e.x=Math.max(8,Math.min(960-e.w-8,e.x+e.vx));e.y=Math.max(18,Math.min(520-e.h,e.y+e.vy));
+  e.ground=false;
   if(e.mage){
-   if(distance>250)e.vx=Math.sign(dx)*1.65;
-   else if(distance<135)e.vx=-Math.sign(dx)*1.55;
-   else e.vx=0;
-   e.x=Math.max(0,Math.min(960-e.w,e.x+e.vx));
-   if(dy < -65&&e.ground&&e.jumpCooldown<=0){e.vy=-9.5;e.ground=false;e.jumpCooldown=95}
    e.shot--;
-   if(e.shot<=0){
-    const sx=e.x+e.w/2,sy=e.y+e.h/2,leadX=dx-player.vx*12,leadY=dy-player.vy*5;
-    const length=Math.hypot(leadX,leadY)||1,speed=4.25+Math.min(wave*.08,1.1);
-    shots.push({x:sx,y:sy,sourceX:sx,vx:leadX/length*speed,vy:leadY/length*speed,life:160});
-    e.shot=Math.max(65,125-wave*3);
-   }
-  }else{
-   const speed=1.5+Math.min(wave*.09,.9);
-   if(e.attackWindup<=0)e.vx=distance>34?Math.sign(dx)*speed:0;else e.vx=0;
-   e.x=Math.max(0,Math.min(960-e.w,e.x+e.vx));
-   if(e.ground&&e.jumpCooldown<=0&&((dy < -55&&distance<300)||(distance>150&&Math.random()<.025))){
-    e.vy=-10.7;e.ground=false;e.jumpCooldown=55;
-   }
-   if(distance<66&&Math.abs(dy)<55&&e.attackCooldown<=0&&e.attackWindup<=0){e.attackWindup=18;e.attackCooldown=66;e.vx=0}
-   if(e.attackWindup>0){
-    e.attackWindup--;e.attackTimer=12;
-    if(e.attackWindup===1&&distance<78&&Math.abs(dy)<58&&player.inv===0){
-     if(!isBlockingFrom(e.x+e.w/2)){player.hp--;player.inv=48;floatingTexts.push({x:player.x+17,y:player.y-8,text:'-1 HP',life:38,color:'#ff7777'});updateHud()}else{floatingTexts.push({x:player.x+17,y:player.y-8,text:'BLOCKED!',life:30,color:'#ffe27a'})}
-    }
-   }else if(e.attackTimer>0)e.attackTimer--;
+   if(e.shot<=0){const sx=e.x+e.w/2,sy=e.y+e.h/2,leadX=dx-player.vx*10,leadY=dy-player.vy*8,length=Math.hypot(leadX,leadY)||1,speedShot=4.1+Math.min(wave*.08,1);shots.push({x:sx,y:sy,sourceX:sx,vx:leadX/length*speedShot,vy:leadY/length*speedShot,life:160});e.shot=Math.max(75,135-wave*2)}
+  }else if(distance<58&&e.attackCooldown<=0){
+   if(player.inv===0){if(!isBlockingFrom(e.x+e.w/2)){player.hp--;player.inv=48;floatingTexts.push({x:player.x+17,y:player.y-8,text:"-1 HP",life:38,color:"#ff7777"});updateHud()}else floatingTexts.push({x:player.x+17,y:player.y-8,text:"DODGED!",life:30,color:"#ffe27a"})}
+   e.attackCooldown=75;
   }
-  const previousY=e.y;e.vy+=.48;e.y+=e.vy;e.ground=false;
-  for(const p of platforms){if(e.vy>=0&&previousY+e.h<=p.y&&e.y+e.h>=p.y&&e.x+e.w>p.x&&e.x<p.x+p.w){e.y=p.y-e.h;e.vy=0;e.ground=true}}
-  if(e.y>560){e.x=e.face===1?0:960-e.w;e.y=390;e.vy=0}
  }
  enemies=enemies.filter(e=>!e.dead);
  for(const shot of shots){
