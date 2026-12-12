@@ -15,20 +15,50 @@ button{border:0;border-radius:10px;padding:8px 13px;background:#e5a93b;color:#2d
 </style></style>
 </head>
 <body><main id="wrap">
-<div id="top"><h1>🐦‍⬛ Raven Platforms</h1><div id="hud">❤ <span id="hp">5</span>　★ <span id="score">0</span>　Wave <span id="wave">1</span> <button id="restart">Restart</button></div></div>
+<div id="top"><h1>🐦‍⬛ Raven Platforms</h1><div id="hud">❤ <span id="hp">5</span>　★ <span id="score">0</span>　Wave <span id="wave">1</span> · <span id="netStatus">Connecting…</span> <button id="restart">Restart</button></div></div>
 <canvas id="game" width="960" height="540" aria-label="Raven Platforms game"></canvas>
-<div id="help"><b>Controls:</b> A/D or ←/→ move · W/↑/Space jump · J or click = knight's energy slash. Defend the sunny castle platforms, avoid enemy spells, and clear each wave!</div>
+<div id="help"><b>Controls:</b> A/D or ←/→ move · W/↑/Space jump · J or click = knight's energy slash. Defend the sunny castle platforms, avoid enemy spells, and clear each wave! Multiplayer: open this same link on another device to see each other in the shared room.</div>
 </main>
 <script>
 const c=document.getElementById('game'),ctx=c.getContext('2d');
-const hpEl=document.getElementById('hp'),scoreEl=document.getElementById('score'),waveEl=document.getElementById('wave');
+const hpEl=document.getElementById('hp'),scoreEl=document.getElementById('score'),waveEl=document.getElementById('wave'),netEl=document.getElementById('netStatus');
+const MULTIPLAYER_URL='wss://raven-platforms-multiplayer.joserafaellyjr.workers.dev/room?room=main';
+const remotePlayers=new Map();let socket=null;
 const keys={};let player,enemies,shots,particles,score,wave,spawned,gameOver,attackTimer,frame;
 const platforms=[{x:0,y:485,w:960,h:55},{x:120,y:390,w:210,h:18},{x:420,y:320,w:190,h:18},{x:690,y:400,w:170,h:18},{x:350,y:455,w:130,h:16}];
 function reset(){player={x:90,y:420,vx:0,vy:0,w:34,h:54,hp:5,ground:false,face:1,inv:0};enemies=[];shots=[];particles=[];score=0;wave=1;spawned=0;gameOver=false;attackTimer=0;frame=0;updateHud()}
 function updateHud(){hpEl.textContent=player.hp;scoreEl.textContent=score;waveEl.textContent=wave}
+function networkStatus(value){if(netEl)netEl.textContent=value}
+function connectMultiplayer(){
+ networkStatus('Connecting…');
+ try{
+  const ws=new WebSocket(MULTIPLAYER_URL);socket=ws;
+  ws.addEventListener('open',()=>networkStatus('Online'));
+  ws.addEventListener('message',event=>{
+   let packet;try{packet=JSON.parse(event.data)}catch{return}
+   if(packet.type==='welcome'){
+    remotePlayers.clear();
+    for(const p of packet.players||[])if(p&&p.id)remotePlayers.set(p.id,p);
+    networkStatus('Online · '+(remotePlayers.size+1));
+   }else if(packet.type==='join'||packet.type==='state'){
+    const p=packet.player;if(p&&p.id){remotePlayers.set(p.id,p);networkStatus('Online · '+(remotePlayers.size+1))}
+   }else if(packet.type==='leave'){
+    remotePlayers.delete(packet.id);networkStatus('Online · '+(remotePlayers.size+1));
+   }
+  });
+  ws.addEventListener('close',()=>{remotePlayers.clear();networkStatus('Reconnecting…');setTimeout(connectMultiplayer,2500)});
+  ws.addEventListener('error',()=>networkStatus('Connection issue'));
+ }catch(error){networkStatus('Offline');setTimeout(connectMultiplayer,4000)}
+}
+function drawRemoteKnight(r){
+ const localPlayer=player,localAttack=attackTimer;
+ player={...localPlayer,face:r.face<0?-1:1,inv:0};attackTimer=r.attack?12:0;
+ drawKnight(r.x,r.y);player=localPlayer;attackTimer=localAttack;
+ ctx.save();ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#17324b';ctx.fillStyle='#fff';ctx.strokeText(r.name||'Knight',r.x+17,r.y-15);ctx.fillText(r.name||'Knight',r.x+17,r.y-15);ctx.restore();
+}
 function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
 function circle(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
-function spawn(){const mage=Math.random()<.35;enemies.push({x:Math.random()<.5?10:910,y:430,vx:0,vy:0,w:mage?30:34,h:mage?46:50,hp:mage?2:3,mage,shot:80+Math.random()*70,face:1,ground:false,jumpCooldown:30,attackCooldown:35});spawned++}
+function spawn(){const mage=Math.random()<.35;enemies.push({x:Math.random()<.5?10:910,y:430,vx:0,vy:0,w:mage?30:34,h:mage?46:50,hp:1,mage,shot:80+Math.random()*70,face:1,ground:false,jumpCooldown:30,attackCooldown:35});spawned++}
 function slash(){if(attackTimer>0||gameOver)return;attackTimer=18;for(const e of enemies){if(Math.abs((e.x+e.w/2)-(player.x+player.w/2))<78&&Math.abs(e.y-player.y)<65&&Math.sign((e.x+e.w/2)-(player.x+player.w/2))===player.face){e.hp--;for(let i=0;i<7;i++)particles.push({x:e.x+15,y:e.y+20,vx:(Math.random()-.5)*5,vy:-Math.random()*4,life:22});if(e.hp<=0){score+=e.mage?20:10;e.dead=true}}}updateHud()}
 function jump(){if(player.ground&&!gameOver){player.vy=-12;player.ground=false}}
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if([' ','arrowup','arrowleft','arrowright'].includes(e.key.toLowerCase()))e.preventDefault();if([' ','w','arrowup'].includes(e.key.toLowerCase()))jump();if(e.key.toLowerCase()==='j')slash();if(gameOver&&e.key.toLowerCase()==='r')reset()});
@@ -44,7 +74,7 @@ if(attackTimer>0){ctx.strokeStyle='#fff7a6';ctx.lineWidth=9;ctx.shadowColor='#ff
 function drawEnemy(e){ctx.save();ctx.fillStyle='#17233b44';ctx.beginPath();ctx.ellipse(e.x+e.w/2,e.y+e.h+2,17,4,0,0,Math.PI*2);ctx.fill();
 if(e.mage){ctx.fillStyle='#49336e';ctx.beginPath();ctx.moveTo(e.x+3,e.y+15);ctx.lineTo(e.x+e.w/2,e.y-5);ctx.lineTo(e.x+e.w-3,e.y+15);ctx.closePath();ctx.fill();ctx.fillStyle='#b99ae8';ctx.fillRect(e.x+6,e.y+17,18,25);ctx.fillStyle='#e8dcff';ctx.fillRect(e.x+11,e.y+5,9,7);ctx.fillStyle='#3b2c5c';ctx.beginPath();ctx.arc(e.x+15,e.y+17,10,Math.PI,0);ctx.fill();ctx.fillRect(e.x+5,e.y+17,20,5);ctx.fillStyle='#b9f4ff';ctx.shadowColor='#80eaff';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(e.x+30,e.y+27,6,0,Math.PI*2);ctx.fill();}
 else{ctx.fillStyle='#793d36';ctx.fillRect(e.x+5,e.y+20,24,25);ctx.fillStyle='#c9d5df';ctx.fillRect(e.x+7,e.y+22,20,5);ctx.fillStyle='#dce6ed';ctx.beginPath();ctx.arc(e.x+17,e.y+12,13,Math.PI,0);ctx.lineTo(e.x+29,e.y+20);ctx.lineTo(e.x+5,e.y+20);ctx.closePath();ctx.fill();ctx.fillStyle='#773f35';ctx.fillRect(e.x+5,e.y+15,24,6);ctx.fillStyle='#f3cf70';ctx.fillRect(e.x+13,e.y+16,8,3);ctx.fillStyle='#29384d';ctx.fillRect(e.x+7,e.y+43,9,7);ctx.fillRect(e.x+21,e.y+43,9,7);ctx.fillStyle='#d8c28b';ctx.fillRect(e.x+29,e.y+24,5,20);}
-ctx.shadowBlur=0;ctx.fillStyle='#402d39';ctx.fillRect(e.x+2,e.y-11,e.w,5);ctx.fillStyle='#73df79';ctx.fillRect(e.x+2,e.y-11,e.w*Math.max(0,e.hp)/(e.mage?2:3),5);ctx.restore()}
+ctx.shadowBlur=0;ctx.fillStyle='#402d39';ctx.fillRect(e.x+2,e.y-11,e.w,5);ctx.fillStyle='#73df79';ctx.fillRect(e.x+2,e.y-11,e.w*Math.max(0,e.hp),5);ctx.restore()}
 function drawEnemy(e){rect(e.x+7,e.y+19,20,26,e.mage?'#7450a4':'#9b4d3c');circle(e.x+17,e.y+11,12,e.mage?'#d9c7f2':'#d7b8a1');rect(e.x+5,e.y+7,24,6,e.mage?'#56377f':'#6e3a2e');rect(e.x+9,e.y+43,7,6,'#34485c');rect(e.x+21,e.y+43,7,6,'#34485c');if(e.mage)circle(e.x+31,e.y+24,5,'#b4f3ff');else rect(e.x+29,e.y+24,5,18,'#e5d8b0')}
 function draw(){ctx.clearRect(0,0,960,540);
 const sky=ctx.createLinearGradient(0,0,0,540);sky.addColorStop(0,'#4aa8ed');sky.addColorStop(.62,'#c7edff');sky.addColorStop(1,'#f8dfaa');ctx.fillStyle=sky;ctx.fillRect(0,0,960,540);
@@ -56,7 +86,7 @@ for(const tx of [24,855]){ctx.fillStyle='#7d91a4';ctx.fillRect(tx,244,82,210);ct
 ctx.fillStyle='#4e9b52';ctx.fillRect(0,465,960,75);ctx.fillStyle='#78c85e';ctx.fillRect(0,456,960,17);ctx.fillStyle='#b9e77a';for(let x=0;x<960;x+=24)ctx.fillRect(x,457+(x%3)*2,9,3);
 platforms.forEach((p,i)=>{ctx.fillStyle='#514b53';ctx.fillRect(p.x,p.y+5,p.w,p.h);ctx.fillStyle=i%2?'#9b785d':'#a88a6a';ctx.fillRect(p.x,p.y+7,p.w,p.h-7);ctx.fillStyle='#4e9e50';ctx.fillRect(p.x-3,p.y,p.w+6,9);ctx.fillStyle='#a4db69';ctx.fillRect(p.x-3,p.y,p.w+6,3);for(let xx=p.x+13;xx<p.x+p.w-8;xx+=30){ctx.fillStyle='#d2b18a';ctx.fillRect(xx,p.y+12,9,3)}});
 ctx.fillStyle='#594b43';ctx.fillRect(112,260,5,55);ctx.fillStyle='#d94e4e';ctx.beginPath();ctx.moveTo(117,263);ctx.lineTo(150,273);ctx.lineTo(117,284);ctx.fill();ctx.fillStyle='#594b43';ctx.fillRect(840,260,5,55);ctx.fillStyle='#e7bd4d';ctx.beginPath();ctx.moveTo(840,263);ctx.lineTo(873,273);ctx.lineTo(840,284);ctx.fill();
-enemies.forEach(drawEnemy);shots.forEach(s=>{ctx.save();ctx.shadowColor='#b76bff';ctx.shadowBlur=15;circle(s.x,s.y,8,'#9b62ef');circle(s.x-2,s.y-2,3,'#fff');ctx.restore()});particles.forEach(p=>circle(p.x,p.y,3,'#ffe36e'));drawKnight(player.x,player.y);
+enemies.forEach(drawEnemy);remotePlayers.forEach(drawRemoteKnight);shots.forEach(s=>{ctx.save();ctx.shadowColor='#b76bff';ctx.shadowBlur=15;circle(s.x,s.y,8,'#9b62ef');circle(s.x-2,s.y-2,3,'#fff');ctx.restore()});particles.forEach(p=>circle(p.x,p.y,3,'#ffe36e'));drawKnight(player.x,player.y);
 if(gameOver){ctx.fillStyle='#14233dcc';ctx.fillRect(0,0,960,540);ctx.fillStyle='white';ctx.textAlign='center';ctx.font='bold 48px system-ui';ctx.fillText('Castle Overrun!',480,245);ctx.font='24px system-ui';ctx.fillText('Press R or Restart to try again',480,292)}
 }function update(){frame++;if(gameOver)return;
 let dir=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);player.vx=dir*4.2;if(dir)player.face=dir;player.x=Math.max(0,Math.min(960-player.w,player.x+player.vx));player.vy+=.55;let oldY=player.y;player.y+=player.vy;player.ground=false;
@@ -111,5 +141,10 @@ particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.life--});particles=particles.filter(
 if(spawned>=5+wave*2&&enemies.length===0){wave++;spawned=0;updateHud()}
 if(player.hp<=0)gameOver=true;
 }
-function loop(){update();draw();requestAnimationFrame(loop)}reset();loop();
+function loop(){update();
+ if(frame%6===0&&socket&&socket.readyState===WebSocket.OPEN){
+  try{socket.send(JSON.stringify({type:'state',x:player.x,y:player.y,face:player.face,attack:attackTimer>0}))}catch{}
+ }
+ draw();requestAnimationFrame(loop)}
+reset();connectMultiplayer();loop();
 </script></body></html>
