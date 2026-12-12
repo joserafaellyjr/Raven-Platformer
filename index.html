@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Raven Platforms</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#b9e8ff;color:#17324b;font-family:system-ui,Arial,sans-serif;display:grid;place-items:center;min-height:100vh}
+#wrap{width:min(100vw,1000px);padding:14px}h1{margin:0 0 8px;font-size:clamp(24px,4vw,38px)}#top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+#hud{font-weight:700;background:#fff9;padding:8px 12px;border-radius:12px}canvas{display:block;width:100%;height:auto;border:4px solid #fff;border-radius:16px;background:#8bd5ff;box-shadow:0 8px 24px #24506a33}
+#help{margin-top:9px;background:#ffffffc9;padding:10px 13px;border-radius:12px;font-size:14px;line-height:1.5}
+button{border:0;border-radius:10px;padding:8px 13px;background:#244c70;color:white;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body><main id="wrap">
+<div id="top"><h1>🐦‍⬛ Raven Platforms</h1><div id="hud">❤ <span id="hp">5</span>　★ <span id="score">0</span>　Wave <span id="wave">1</span> <button id="restart">Restart</button></div></div>
+<canvas id="game" width="960" height="540" aria-label="Raven Platforms game"></canvas>
+<div id="help"><b>Controls:</b> A/D or ←/→ move · W/↑/Space jump · J or click = knight's energy slash. Defend the sunny castle platforms, avoid enemy spells, and clear each wave!</div>
+</main>
+<script>
+const c=document.getElementById('game'),ctx=c.getContext('2d');
+const hpEl=document.getElementById('hp'),scoreEl=document.getElementById('score'),waveEl=document.getElementById('wave');
+const keys={};let player,enemies,shots,particles,score,wave,spawned,gameOver,attackTimer,frame;
+const platforms=[{x:0,y:485,w:960,h:55},{x:120,y:390,w:210,h:18},{x:420,y:320,w:190,h:18},{x:690,y:400,w:170,h:18},{x:350,y:455,w:130,h:16}];
+function reset(){player={x:90,y:420,vx:0,vy:0,w:34,h:54,hp:5,ground:false,face:1,inv:0};enemies=[];shots=[];particles=[];score=0;wave=1;spawned=0;gameOver=false;attackTimer=0;frame=0;updateHud()}
+function updateHud(){hpEl.textContent=player.hp;scoreEl.textContent=score;waveEl.textContent=wave}
+function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+function circle(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+function spawn(){const mage=Math.random()<.35;enemies.push({x:Math.random()<.5?10:910,y:430,vx:0,w:mage?30:34,h:mage?46:50,hp:mage?2:3,mage,shot:80+Math.random()*70,face:1});spawned++}
+function slash(){if(attackTimer>0||gameOver)return;attackTimer=18;for(const e of enemies){if(Math.abs((e.x+e.w/2)-(player.x+player.w/2))<78&&Math.abs(e.y-player.y)<65&&Math.sign((e.x+e.w/2)-(player.x+player.w/2))===player.face){e.hp--;for(let i=0;i<7;i++)particles.push({x:e.x+15,y:e.y+20,vx:(Math.random()-.5)*5,vy:-Math.random()*4,life:22});if(e.hp<=0){score+=e.mage?20:10;e.dead=true}}}updateHud()}
+function jump(){if(player.ground&&!gameOver){player.vy=-12;player.ground=false}}
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if([' ','arrowup','arrowleft','arrowright'].includes(e.key.toLowerCase()))e.preventDefault();if([' ','w','arrowup'].includes(e.key.toLowerCase()))jump();if(e.key.toLowerCase()==='j')slash();if(gameOver&&e.key.toLowerCase()==='r')reset()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);c.addEventListener('pointerdown',slash);document.getElementById('restart').onclick=reset;
+function drawKnight(x,y){ctx.save();if(player.inv>0&&frame%6<3)ctx.globalAlpha=.5;
+rect(x+7,y+24,22,27,'#315b86');rect(x+5,y+29,7,21,'#d6e2ea');rect(x+22,y+29,7,21,'#d6e2ea');
+rect(x+7,y+48,8,6,'#24384d');rect(x+21,y+48,8,6,'#24384d');
+circle(x+17,y+14,14,'#c9d4dc');rect(x+5,y+11,24,8,'#8fa4b5');rect(x+12,y+3,11,5,'#315b86');rect(x+13,y+14,3,3,'#203b50');rect(x+22,y+14,3,3,'#203b50');
+rect(player.face===1?x+27:x-5,y+28,8,7,'#d9e4eb');if(attackTimer>0){ctx.strokeStyle='#fff36b';ctx.lineWidth=7;ctx.beginPath();ctx.arc(x+17+player.face*28,y+31,25,-1.1,1.1);ctx.stroke()}ctx.restore()}
+function drawEnemy(e){rect(e.x+7,e.y+19,20,26,e.mage?'#7450a4':'#9b4d3c');circle(e.x+17,e.y+11,12,e.mage?'#d9c7f2':'#d7b8a1');rect(e.x+5,e.y+7,24,6,e.mage?'#56377f':'#6e3a2e');rect(e.x+9,e.y+43,7,6,'#34485c');rect(e.x+21,e.y+43,7,6,'#34485c');if(e.mage)circle(e.x+31,e.y+24,5,'#b4f3ff');else rect(e.x+29,e.y+24,5,18,'#e5d8b0')}
+function draw(){ctx.clearRect(0,0,960,540);
+const sky=ctx.createLinearGradient(0,0,0,540);sky.addColorStop(0,'#65c9ff');sky.addColorStop(1,'#d8f6ff');ctx.fillStyle=sky;ctx.fillRect(0,0,960,540);
+circle(830,85,42,'#ffe77a');for(let i=0;i<5;i++){circle(100+i*190,90+(i%2)*40,22,'#ffffffb0');circle(125+i*190,88+(i%2)*40,28,'#ffffffb0')}
+rect(0,450,960,90,'#82c95c');rect(0,480,960,60,'#5aa64b');
+platforms.forEach((p,i)=>{rect(p.x,p.y,p.w,p.h,'#9b6845');rect(p.x,p.y,p.w,7,'#62b84e');for(let x=p.x+12;x<p.x+p.w-8;x+=26)rect(x,p.y+9,4,5,'#b78355')});
+ // castle towers in background
+rect(20,300,75,150,'#e8dfc7');rect(12,285,91,22,'#c7b99b');rect(30,270,14,18,'#b9a987');rect(70,270,14,18,'#b9a987');
+rect(865,300,75,150,'#e8dfc7');rect(857,285,91,22,'#c7b99b');rect(875,270,14,18,'#b9a987');rect(915,270,14,18,'#b9a987');
+enemies.forEach(drawEnemy);shots.forEach(s=>{circle(s.x,s.y,7,'#b66aff');circle(s.x-2,s.y-2,3,'#f2dcff')});
+particles.forEach(p=>circle(p.x,p.y,3,'#ffe36e'));drawKnight(player.x,player.y);
+if(gameOver){ctx.fillStyle='#17324bcc';ctx.fillRect(0,0,960,540);ctx.fillStyle='white';ctx.textAlign='center';ctx.font='bold 48px system-ui';ctx.fillText('Castle Overrun!',480,245);ctx.font='24px system-ui';ctx.fillText('Press R or Restart to try again',480,292)}
+}
+function update(){frame++;if(gameOver)return;
+let dir=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);player.vx=dir*4.2;if(dir)player.face=dir;player.x=Math.max(0,Math.min(960-player.w,player.x+player.vx));player.vy+=.55;let oldY=player.y;player.y+=player.vy;player.ground=false;
+for(const p of platforms){if(player.vy>=0&&oldY+player.h<=p.y&&player.y+player.h>=p.y&&player.x+player.w>p.x&&player.x<p.x+p.w){player.y=p.y-player.h;player.vy=0;player.ground=true}}
+if(player.y>560){player.hp--;player.x=70;player.y=350;player.vy=0;player.inv=90;updateHud()}
+if(player.inv>0)player.inv--;if(attackTimer>0)attackTimer--;
+if(spawned<5+wave*2&&frame%Math.max(35,100-wave*5)===0)spawn();
+for(const e of enemies){let dx=player.x-e.x;e.face=dx<0?-1:1;if(e.mage){e.shot--;if(e.shot<=0){shots.push({x:e.x+15,y:e.y+20,vx:Math.sign(dx)*2.5,vy:-.5});e.shot=130}}else{e.x+=Math.sign(dx)*Math.min(1.5,Math.abs(dx)*.02)}
+if(Math.abs(dx)<32&&Math.abs(player.y-e.y)<42&&frame%45===0&&player.inv===0){player.hp--;player.inv=60;updateHud()}}
+enemies=enemies.filter(e=>!e.dead);for(const s of shots){s.x+=s.vx;s.y+=s.vy;if(Math.abs(s.x-player.x-17)<22&&Math.abs(s.y-player.y-25)<25&&player.inv===0){player.hp--;player.inv=60;updateHud();s.dead=true}}shots=shots.filter(s=>!s.dead&&s.x>-10&&s.x<970);
+particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.life--});particles=particles.filter(p=>p.life>0);
+if(spawned>=5+wave*2&&enemies.length===0){wave++;spawned=0;updateHud()}
+if(player.hp<=0)gameOver=true;
+}
+function loop(){update();draw();requestAnimationFrame(loop)}reset();loop();
+</script></body></html>
