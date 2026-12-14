@@ -53,15 +53,18 @@ function connectMultiplayer(){
   ws.addEventListener('message',event=>{
    let packet;try{packet=JSON.parse(event.data)}catch{return}
    if(packet.type==='welcome'){
-    remotePlayers.clear();localPlayerId=packet.id||null;if(packet.player){playerTeam=packet.player.team||playerTeam;player.team=playerTeam;player.role=packet.player.role||'worker';}
-
-    for(const p of packet.players||[])if(p&&p.id)remotePlayers.set(p.id,p);trimNpcPopulation();
+    remotePlayers.clear();localPlayerId=packet.id||null;
+    for(const p of packet.players||[])if(p&&p.id)remotePlayers.set(p.id,p);
+    const assignedTeam=packet.player?.team||playerTeam;
+    if(assignedTeam!==playerTeam){playerTeam=assignedTeam;reset();}
+    if(packet.player){player.team=playerTeam;player.role=packet.player.role||'worker';}
+    trimNpcPopulation();ensureQueenRoster(true);
     networkStatus('Online · '+(remotePlayers.size+1));
    }else if(packet.type==='join'||packet.type==='state'){
     const p=packet.player;if(p&&p.id){const old=remotePlayers.get(p.id);remotePlayers.set(p.id,{...p,x:old?.x??p.x,y:old?.y??p.y,targetX:p.x,targetY:p.y,attackStarted:!!p.attack&&!old?.attack});if(p.role==='queen'&&p.team!==playerTeam&&p.alive===false&&!gameOver){finishMatch(playerTeam,'OPPOSING QUEEN DEFEATED')}if(!old)trimNpcPopulation();networkStatus('Online · '+(remotePlayers.size+1))}
    }else if(packet.type==='roster'){
-    remotePlayers.clear();for(const p of packet.players||[]){if(p&&p.id&&p.id!==packet.id)remotePlayers.set(p.id,p);else if(p&&p.id===packet.id){playerTeam=p.team||playerTeam;player.team=playerTeam;player.role=p.role||'worker';}}
-    trimNpcPopulation();networkStatus('Online · '+(remotePlayers.size+1));
+    remotePlayers.clear();for(const p of packet.players||[]){if(p&&p.id&&p.id!==packet.id)remotePlayers.set(p.id,p);else if(p&&p.id===packet.id){const assignedTeam=p.team||playerTeam;if(assignedTeam!==playerTeam){playerTeam=assignedTeam;reset();}player.team=playerTeam;player.role=p.role||'worker';}}
+    trimNpcPopulation();ensureQueenRoster(true);networkStatus('Online · '+(remotePlayers.size+1));
    }else if(packet.type==='leave'){
     remotePlayers.delete(packet.id);trimNpcPopulation();networkStatus('Online · '+(remotePlayers.size+1));
    }
@@ -321,13 +324,7 @@ const vignette=ctx.createRadialGradient(640,360,250,640,360,900);vignette.addCol
  }
  enemies=enemies.filter(e=>!e.dead);
  resolveBirdCollisions();
- // Elimination round: nobody respawns individually. Reset both armies only when one side is wiped out.
- if((enemies.length===0)||(allies.length===0&&respawnTimer>0)){
-  roundEndTimer=120;
-  const winningTeam=enemies.length===0?playerTeam:(playerTeam==="ravens"?"falcons":"ravens");
-  floatingTexts.push({x:WORLD_W/2,y:WORLD_H/2,text:winningTeam.toUpperCase()+" WIN!",life:120,color:"#ffe27a"});
-  return;
- }
+ // Queen mode owns victory conditions. A team only loses when its Queen is defeated.
  for(const shot of shots){
   shot.x+=shot.vx;shot.y+=shot.vy;shot.life--;
   let hitAlly=null;
