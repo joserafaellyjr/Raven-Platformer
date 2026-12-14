@@ -26,3 +26,15 @@ The game connects to a Cloudflare Worker using WebSockets. The Worker uses a SQL
 - Shared room: `main`
 
 The current multiplayer prototype synchronizes player presence, position, facing, and attack animation. NPCs and wave progress are still local to each browser; shared enemy state is a later upgrade.
+
+
+## 5v5 Royal Battle update (development branch)
+
+The `killer-queen-inspired-5v5` branch adds a Queen-and-workers mode to the existing platformer:
+- Two teams, Ravens and Falcons, with five slots per team.
+- One Queen and four worker roles per team; workers respawn and the Queen's defeat ends the round.
+- NPCs fill unoccupied team slots locally.
+- The multiplayer Worker now assigns teams, shares Queen/worker roles, and caps the room at 10 connected players.
+- The Worker source is maintained in `worker/worker.js`.
+
+The current multiplayer prototype still synchronizes player movement and attack state rather than running authoritative combat simulation on the server. NPC combat and match logic are currently simulated by each browser; shared objective state and server-authoritative combat are future work.

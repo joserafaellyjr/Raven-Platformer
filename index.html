@@ -53,11 +53,15 @@ function connectMultiplayer(){
   ws.addEventListener('message',event=>{
    let packet;try{packet=JSON.parse(event.data)}catch{return}
    if(packet.type==='welcome'){
-    remotePlayers.clear();
+    remotePlayers.clear();localPlayerId=packet.id||null;if(packet.player){playerTeam=packet.player.team||playerTeam;player.team=playerTeam;player.role=packet.player.role||'worker';}
+
     for(const p of packet.players||[])if(p&&p.id)remotePlayers.set(p.id,p);trimNpcPopulation();
     networkStatus('Online · '+(remotePlayers.size+1));
    }else if(packet.type==='join'||packet.type==='state'){
-    const p=packet.player;if(p&&p.id){const old=remotePlayers.get(p.id);remotePlayers.set(p.id,{...p,x:old?.x??p.x,y:old?.y??p.y,targetX:p.x,targetY:p.y,attackStarted:!!p.attack&&!old?.attack});if(!old)trimNpcPopulation();networkStatus('Online · '+(remotePlayers.size+1))}
+    const p=packet.player;if(p&&p.id){const old=remotePlayers.get(p.id);remotePlayers.set(p.id,{...p,x:old?.x??p.x,y:old?.y??p.y,targetX:p.x,targetY:p.y,attackStarted:!!p.attack&&!old?.attack});if(p.role==='queen'&&p.team!==playerTeam&&p.alive===false&&!gameOver){finishMatch(playerTeam,'OPPOSING QUEEN DEFEATED')}if(!old)trimNpcPopulation();networkStatus('Online · '+(remotePlayers.size+1))}
+   }else if(packet.type==='roster'){
+    remotePlayers.clear();for(const p of packet.players||[]){if(p&&p.id&&p.id!==packet.id)remotePlayers.set(p.id,p);else if(p&&p.id===packet.id){playerTeam=p.team||playerTeam;player.team=playerTeam;player.role=p.role||'worker';}}
+    trimNpcPopulation();networkStatus('Online · '+(remotePlayers.size+1));
    }else if(packet.type==='leave'){
     remotePlayers.delete(packet.id);trimNpcPopulation();networkStatus('Online · '+(remotePlayers.size+1));
    }
@@ -68,7 +72,7 @@ function connectMultiplayer(){
 }
 function drawRemoteKnight(r){
  const localPlayer=player,localAttack=attackTimer;
- player={...localPlayer,face:r.face<0?-1:1,inv:0,crouch:!!r.crouch,blocking:!!r.blocking,team:r.team||"ravens"};attackTimer=r.attack?12:0;
+ player={...localPlayer,face:r.face<0?-1:1,inv:0,crouch:!!r.crouch,blocking:!!r.blocking,team:r.team||"ravens",role:r.role||"worker"};attackTimer=r.attack?12:0;
  drawKnight(r.x,r.y);player=localPlayer;attackTimer=localAttack;
  ctx.save();ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#17324b';ctx.fillStyle='#fff';ctx.strokeText(r.name||'Knight',r.x+17,r.y-15);ctx.fillText(r.name||'Knight',r.x+17,r.y-15);ctx.restore();
 }
@@ -253,14 +257,21 @@ const vignette=ctx.createRadialGradient(640,360,250,640,360,900);vignette.addCol
  if(player.inv>0)player.inv--;if(attackTimer>0)attackTimer--;
  }
  for(const r of remotePlayers.values()){
-  if(r.attackStarted){r.attackStarted=false;const otherTeam=r.team&&r.team!==playerTeam;const rx=r.x+17,ry=r.y+25,px=player.x+17,py=player.y+25;const facing=r.face<0?-1:1;const inFront=(px-rx)*facing>0;if(otherTeam&&respawnTimer===0&&Math.abs(px-rx)<105&&Math.abs(py-ry)<78&&inFront&&player.inv===0){if(!isBlockingFrom(rx)){teamKills[r.team]++;player.hp=0;player.inv=90;respawnTimer=1e9;floatingTexts.push({x:px,y:py-20,text:"KNOCKED OUT",life:38,color:"#ff7777"});updateHud()}}}
+  if(r.attackStarted){r.attackStarted=false;const otherTeam=r.team&&r.team!==playerTeam;const rx=r.x+17,ry=r.y+25,px=player.x+17,py=player.y+25;const facing=r.face<0?-1:1;const inFront=(px-rx)*facing>0;if(otherTeam&&respawnTimer===0&&Math.abs(px-rx)<105&&Math.abs(py-ry)<78&&inFront&&player.inv===0){if(!isBlockingFrom(rx)){teamKills[r.team]++;player.hp=0;player.inv=90;respawnTimer=player.role==="queen"?1e9:90;floatingTexts.push({x:px,y:py-20,text:"KNOCKED OUT",life:38,color:"#ff7777"});updateHud()}}}
  }
  // All NPCs are created together in reset(); no delayed reinforcements.
  for(const a of allies){
   if(a.attackTimer>0)a.attackTimer--;
-  const target=enemies.filter(e=>!e.dead).sort((u,v)=>Math.hypot(u.x-a.x,u.y-a.y)-Math.hypot(v.x-a.x,v.y-a.y))[0];
-  let tx=target?target.x+target.w/2:player.x+Math.sin(frame*.035+allies.indexOf(a)*2)*95;
-  let ty=target?target.y+target.h/2:player.y-45+Math.cos(frame*.04+allies.indexOf(a)*2)*35;
+  // Workers coordinate: defend the Queen first, then spread across nearby threats.
+  const queenRemote=[...remotePlayers.values()].find(p=>p.team===playerTeam&&p.role==="queen"&&p.alive!==false);
+  const queenX=player.role==="queen"?player.x+player.w/2:(queenRemote?.x??player.x)+17;
+  const queenY=player.role==="queen"?player.y+player.h/2:(queenRemote?.y??player.y)+25;
+  const livingEnemies=enemies.filter(e=>!e.dead);
+  const queenThreats=livingEnemies.filter(e=>Math.hypot(e.x+e.w/2-queenX,e.y+e.h/2-queenY)<230);
+  const pool=queenThreats.length?queenThreats:livingEnemies;
+  const target=pool.sort((u,v)=>Math.hypot(u.x+u.w/2-queenX,u.y+u.h/2-queenY)-Math.hypot(v.x+v.w/2-queenX,v.y+v.h/2-queenY))[allies.indexOf(a)%Math.max(1,pool.length)]||null;
+  let tx=target?target.x+target.w/2:queenX+Math.sin(frame*.035+allies.indexOf(a)*2)*95;
+  let ty=target?target.y+target.h/2:queenY-45+Math.cos(frame*.04+allies.indexOf(a)*2)*35;
   let ax=tx-(a.x+a.w/2),ay=ty-(a.y+a.h/2),dist=Math.hypot(ax,ay);const trainingBoost=1;
   a.vx+=(Math.max(-4.2,Math.min(4.2,ax*.052))-a.vx)*.13;
   a.vy=Math.max(-6.2,Math.min(6.2,a.vy*.86+Math.max(-.2,Math.min(.2,ay*.022))));
@@ -297,7 +308,7 @@ const vignette=ctx.createRadialGradient(640,360,250,640,360,900);vignette.addCol
    e.attackTimer=18;
    if(target.kind==="player"){
     if(player.inv===0&&respawnTimer===0){
-     if(!isBlockingFrom(e.x+e.w/2)){teamKills[e.team]++;player.hp=0;player.inv=90;respawnTimer=1e9;floatingTexts.push({x:player.x+17,y:player.y-8,text:"KNOCKED OUT",life:38,color:"#ff7777"});updateHud()}
+     if(!isBlockingFrom(e.x+e.w/2)){teamKills[e.team]++;player.hp=0;player.inv=90;respawnTimer=player.role==="queen"?1e9:90;floatingTexts.push({x:player.x+17,y:player.y-8,text:"KNOCKED OUT",life:38,color:"#ff7777"});updateHud()}
      else floatingTexts.push({x:player.x+17,y:player.y-8,text:"BLOCKED!",life:30,color:"#ffe27a"});
     }
    }else if(!isNpcBlockingFrom(target.ref,e.x+e.w/2)){
@@ -323,7 +334,7 @@ const vignette=ctx.createRadialGradient(640,360,250,640,360,900);vignette.addCol
   for(const a of allies){if(!a.dead&&Math.abs(shot.x-(a.x+a.w/2))<22&&Math.abs(shot.y-(a.y+a.h/2))<25){hitAlly=a;break}}
   if(hitAlly){hitAlly.dead=true;shot.dead=true;floatingTexts.push({x:hitAlly.x,y:hitAlly.y-8,text:"ALLY DOWN",life:32,color:"#ffb0a0"});continue}
   if(Math.abs(shot.x-(player.x+player.w/2))<23&&Math.abs(shot.y-(player.y+player.h/2))<28&&player.inv===0&&respawnTimer===0){
-   if(!isBlockingFrom(shot.sourceX)){teamKills[shot.team||"falcons"]++;player.hp=0;player.inv=90;respawnTimer=1e9;floatingTexts.push({x:player.x+17,y:player.y-8,text:"KNOCKED OUT",life:38,color:"#ff7777"});updateHud()}
+   if(!isBlockingFrom(shot.sourceX)){teamKills[shot.team||"falcons"]++;player.hp=0;player.inv=90;respawnTimer=player.role==="queen"?1e9:90;floatingTexts.push({x:player.x+17,y:player.y-8,text:"KNOCKED OUT",life:38,color:"#ff7777"});updateHud()}
    else floatingTexts.push({x:player.x+17,y:player.y-8,text:"BLOCKED!",life:30,color:"#ffe27a"});
    shot.dead=true;
   }
@@ -336,8 +347,37 @@ const vignette=ctx.createRadialGradient(640,360,250,640,360,900);vignette.addCol
 }
 function loop(){update();
  if(frame%3===0&&socket&&socket.readyState===WebSocket.OPEN){
-  try{socket.send(JSON.stringify({type:'state',x:player.x,y:player.y,face:player.face,attack:attackTimer>0,crouch:player.crouch,blocking:player.blocking,team:playerTeam}))}catch{}
+  try{socket.send(JSON.stringify({type:'state',x:player.x,y:player.y,face:player.face,attack:attackTimer>0,crouch:player.crouch,blocking:player.blocking,team:playerTeam,role:player.role||"worker",alive:player.hp>0}))}catch{}
  }
  remotePlayers.forEach(p=>{if(p.targetX!==undefined){p.x+=(p.targetX-p.x)*.32;p.y+=(p.targetY-p.y)*.32}});draw();requestAnimationFrame(loop)}
 reset();chooseTeam("ravens");connectMultiplayer();loop();
-</script></body></html>
+</script>
+<script>
+/* 5v5 Queen-and-workers mode layered onto the existing Raven Platforms engine. */
+let localPlayerId = null;
+let gameOver = false;
+let rosterFillFrame = 0;
+let matchNotice = "Protect your Queen. Defeat the enemy Queen.";
+const modePanel=document.createElement("section");
+modePanel.id="queenModePanel";
+modePanel.innerHTML='<div class="qm-head"><strong>SKYFRONT ROYAL BATTLE</strong><span id="qm-role">ROLE: QUEEN</span></div><div class="qm-grid"><div><b>🐦‍⬛ RAVENS</b><span id="qm-ravens">5 / 5</span></div><div><b>🦅 FALCONS</b><span id="qm-falcons">5 / 5</span></div><div class="qm-objective"><b>MAIN OBJECTIVE</b><span id="qm-objective">Defeat the opposing Queen</span></div></div><div id="qm-tip">One Queen and four workers per team. Workers respawn; Queens do not.</div>';
+document.getElementById("teams").after(modePanel);
+const qmStyle=document.createElement("style");
+qmStyle.textContent='#queenModePanel{margin:0 0 12px;padding:12px 15px;border:1px solid #8eacd0;border-radius:14px;background:linear-gradient(110deg,#142743,#263e60);box-shadow:0 9px 24px #0005;color:#eef6ff;font-size:13px}.qm-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:9px;letter-spacing:.5px}#qm-role{padding:4px 9px;border-radius:99px;background:#f5d477;color:#382c15;font-weight:900}.qm-grid{display:grid;grid-template-columns:1fr 1fr 2fr;gap:8px}.qm-grid>div{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;background:#ffffff12;border-radius:8px}.qm-grid>div:first-child b{color:#a9d6ff}.qm-grid>div:nth-child(2) b{color:#ffdc91}#qm-tip{margin-top:8px;color:#c9dcf2;font-size:12px}@media(max-width:650px){.qm-grid{grid-template-columns:1fr 1fr}.qm-objective{grid-column:1/-1}}';
+document.head.append(qmStyle);
+function opposingTeamName(){return playerTeam==="ravens"?"falcons":"ravens"}
+function makeWorkerBot(i){const left=playerTeam==="ravens";return{x:left?45+(i%4)*38:1060+(i%4)*38,y:575-Math.floor(i/4)*55,vx:0,vy:0,w:34,h:42,face:left?1:-1,ground:false,cooldown:52,attackTimer:0,blocking:false,team:playerTeam,role:"worker"}}
+function ensureQueenRoster(force=false){if(!player||!Array.isArray(allies)||!Array.isArray(enemies))return;const remote=[...remotePlayers.values()];const same=remote.filter(p=>p.team===playerTeam);const opposite=remote.filter(p=>p.team===opposingTeamName());const wantedAllies=Math.max(0,4-same.length);const wantedEnemies=Math.max(0,5-opposite.length);while(allies.length>wantedAllies)allies.pop();while(enemies.length>wantedEnemies)enemies.pop();if(force||frame-rosterFillFrame>=60){while(allies.length<wantedAllies)allies.push(makeWorkerBot(allies.length));while(enemies.length<wantedEnemies)spawn(opposingTeamName());rosterFillFrame=frame}assignQueenRoles(same,opposite)}
+function assignQueenRoles(same,opposite){const remoteQueen=same.some(p=>p.role==="queen");player.role=remoteQueen?"worker":"queen";player.team=playerTeam;for(const a of allies){a.role="worker";a.team=playerTeam}const enemyRemoteQueen=opposite.some(p=>p.role==="queen");enemies.forEach((e,i)=>{e.team=opposingTeamName();e.role=(!enemyRemoteQueen&&opposite.length===0&&i===0)?"queen":"worker"})}
+function finishMatch(winner,reason){if(gameOver)return;gameOver=true;roundEndTimer=180;matchNotice=reason;floatingTexts.push({x:WORLD_W/2,y:WORLD_H/2,text:(winner==="ravens"?"RAVENS":"FALCONS")+" WIN!",life:180,color:"#ffe27a"});floatingTexts.push({x:WORLD_W/2,y:WORLD_H/2+42,text:reason,life:180,color:"#ffffff"})}
+const originalResetForQueens=reset;reset=function(){gameOver=false;originalResetForQueens();ensureQueenRoster(true)};
+const originalUpdateForQueens=update;update=function(){const enemyQueenBefore=enemies?.find(e=>e.role==="queen"&&!e.dead);originalUpdateForQueens();if(enemyQueenBefore&&enemyQueenBefore.dead)finishMatch(playerTeam,"ENEMY QUEEN DEFEATED");if(player&&player.hp<=0&&player.role==="queen"&&!gameOver)finishMatch(opposingTeamName(),"YOUR QUEEN WAS DEFEATED");if(respawnTimer>0&&respawnTimer<1e9&&!gameOver){respawnTimer--;if(respawnTimer===0){player.x=playerTeam==="ravens"?90:1155;player.y=590;player.vx=0;player.vy=0;player.hp=1;player.inv=90;player.ground=false;floatingTexts.push({x:player.x+17,y:player.y-10,text:"BACK IN THE FIGHT",life:38,color:"#b9f4bd"})}}ensureQueenRoster(false);renderQueenHud()};
+function renderQueenHud(){if(!player)return;const remote=[...remotePlayers.values()];const ravens=remote.filter(p=>p.team==="ravens").length+(playerTeam==="ravens"?1:0);const falcons=remote.filter(p=>p.team==="falcons").length+(playerTeam==="falcons"?1:0);const ravenBots=playerTeam==="ravens"?allies.length:enemies.length;const falconBots=playerTeam==="falcons"?allies.length:enemies.length;document.getElementById("qm-ravens").textContent=Math.min(5,ravens+ravenBots)+" / 5";document.getElementById("qm-falcons").textContent=Math.min(5,falcons+falconBots)+" / 5";document.getElementById("qm-role").textContent=player.role==="queen"?"👑 QUEEN":"⚔ WORKER";document.getElementById("qm-objective").textContent=gameOver?matchNotice:"Defeat the opposing Queen";document.getElementById("qm-tip").textContent=player.role==="queen"?"You are your team's Queen. Stay protected: if you fall, your team loses.":"You are a worker. Protect your Queen and attack the enemy Queen. You respawn after being knocked out."}
+function drawQueenCrown(x,y){ctx.save();ctx.translate(x+25,y+1);ctx.fillStyle="#ffd65b";ctx.strokeStyle="#714b18";ctx.lineWidth=1.5;ctx.shadowColor="#ffdc70";ctx.shadowBlur=10;ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(-9,-10);ctx.lineTo(-3,-5);ctx.lineTo(0,-14);ctx.lineTo(4,-5);ctx.lineTo(10,-10);ctx.lineTo(9,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
+const originalDrawKnightQueen=drawKnight;drawKnight=function(x,y){originalDrawKnight(x,y);if((window.__queenRenderRole||player.role)==="queen")drawQueenCrown(x,y)};
+const originalDrawRemoteQueen=drawRemoteKnight;drawRemoteKnight=function(r){const previous=window.__queenRenderRole;window.__queenRenderRole=r.role||"worker";originalDrawRemoteQueen(r);window.__queenRenderRole=previous};
+const originalDrawEnemyQueen=drawEnemy;drawEnemy=function(e){originalDrawEnemyQueen(e);if(e.role==="queen")drawQueenCrown(e.x,e.y)};
+const originalSlashQueen=slash;slash=function(){const queen=enemies.find(e=>e.role==="queen"&&!e.dead);originalSlashQueen();if(queen&&queen.dead)finishMatch(playerTeam,"ENEMY QUEEN DEFEATED")};
+renderQueenHud();reset();
+</script>
+</body></html>
