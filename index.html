@@ -5,379 +5,55 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Raven Platforms</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#304b78,#101a31 75%);color:#f4f7ff;font-family:system-ui,Arial,sans-serif;display:grid;place-items:center;min-height:100vh}
-#wrap{width:min(100vw,1040px);padding:18px}h1{margin:0;font-size:clamp(25px,4vw,40px);text-shadow:0 3px 0 #182b49}
-#top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-#hud{font-weight:900;background:linear-gradient(135deg,#fff,#dcecff);color:#233957;padding:11px 15px;border:2px solid white;border-radius:15px;box-shadow:0 5px 0 #8da6c4,0 10px 25px #0005;display:flex;align-items:center;gap:11px;flex-wrap:wrap}
-#hud span{font-variant-numeric:tabular-nums;color:#173b69}
-h1{letter-spacing:.4px}
-#help{background:linear-gradient(110deg,#192b49,#263f63);border-color:#7896bd}
-canvas{border:5px solid #f7fbff;box-shadow:0 0 0 2px #8db9dc,0 18px 48px #0009}
-canvas{display:block;width:100%;height:auto;border:5px solid #f7fbff;border-radius:18px;background:#8bd5ff;box-shadow:0 16px 40px #0008}
-#help{margin-top:12px;background:#192b49;color:#eaf2ff;border:1px solid #58729c;padding:12px 15px;border-radius:14px;font-size:14px;line-height:1.6;box-shadow:0 8px 20px #0004}
-button{border:0;border-radius:10px;padding:8px 13px;background:#e5a93b;color:#2d2a25;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #a66c20}button:hover{filter:brightness(1.08)}
-#teams{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 10px;padding:10px 13px;border:1px solid #7896bd;border-radius:13px;background:#192b49;color:#fff;font-size:13px}#teams .team{box-shadow:none;border:2px solid transparent;color:#fff}#teams .raven{background:#253b63}#teams .falcon{background:#e7edf4;color:#26384e}#teams .selected{border-color:#ffd76a;box-shadow:0 0 0 2px #ffd76a55}#teamStatus{margin-left:auto;color:#fff;font-weight:1000;background:#314f78;border:1px solid #a9c8ec;border-radius:8px;padding:7px 10px;text-shadow:0 2px 3px #000}#teamRoster{flex-basis:100%;color:#c6dcf7;font-size:12px;padding-top:4px;border-top:1px solid #ffffff24}
-
-/* Arena presentation */
-body{background:radial-gradient(ellipse at 50% -10%,#5478a8 0%,#1b2b49 52%,#0a1223 100%);background-attachment:fixed}
-#wrap{max-width:1360px;padding:22px}
-h1{font-size:clamp(30px,4.5vw,46px);letter-spacing:1px;background:linear-gradient(100deg,#fff 15%,#a9d7ff 55%,#ffe3a0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #182b49)}
-canvas{border:4px solid #e8f5ff;outline:2px solid #6e9ac7;border-radius:20px;box-shadow:0 0 0 7px #152b49,0 24px 65px #000b,0 0 36px #80cfff55}
-#hud{background:linear-gradient(115deg,#fff 0%,#e7f4ff 55%,#fff0cb 100%);border:1px solid #fff;box-shadow:0 5px 0 #91aac8,0 12px 28px #0006}
-#teams{background:linear-gradient(110deg,#13223c,#263f63 60%,#182e50);box-shadow:inset 0 1px #ffffff22,0 9px 24px #0005}
-#help{background:linear-gradient(110deg,#152642,#203a60);border-color:#7194bf;box-shadow:inset 0 1px #ffffff20,0 9px 24px #0005}
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#304c75,#101a2d 75%);color:#f4f7ff;font-family:system-ui,Arial,sans-serif;display:grid;place-items:center;padding:18px}main{width:min(1100px,100%)}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}h1{margin:0;font-size:clamp(25px,4vw,40px);letter-spacing:.5px}.hud{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:#f1f6ff;color:#1d3553;border:2px solid white;border-radius:14px;padding:10px 14px;font-weight:900;box-shadow:0 5px 0 #8da6c4}.hud span{color:#234d7d}button{border:0;border-radius:9px;padding:9px 13px;background:#edb64d;color:#302615;font-weight:900;cursor:pointer}.teams{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:0 0 10px;padding:10px 12px;border:1px solid #7896bd;border-radius:13px;background:#192d4b}.teams button{background:#344f76;color:white}.teams button.falcon{background:#e3ebf3;color:#26384e}.teams button.selected{outline:3px solid #ffdb79;outline-offset:1px}#teamStatus{margin-left:auto;font-weight:900}canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#8bd5ff;border:4px solid #eef7ff;border-radius:17px;box-shadow:0 0 0 5px #152b49,0 20px 55px #0009;touch-action:manipulation}.help{margin-top:13px;padding:12px 15px;border:1px solid #6485ad;border-radius:12px;background:#192d4b;color:#eaf2ff;font-size:14px;line-height:1.6}.small{opacity:.8;font-size:12px}@media(max-width:600px){body{padding:8px}.hud{gap:8px;padding:8px}.teams{gap:6px}#teamStatus{width:100%;margin-left:0}}
 </style>
 </head>
-<body><main id="wrap">
-<div id="top"><h1>🐦‍⬛ Raven Platforms</h1><div id="hud">❤ <span id="hp">1</span>　★ <span id="score">0</span>　⚔ <span id="teamScore">0–0</span> · <span id="netStatus">Connecting…</span> <button id="restart">Restart</button></div></div><div id="teams"><b>CHOOSE YOUR FACTION</b> <button id="ravenTeam" class="team raven">🐦‍⬛ RAVENS</button> <button id="falconTeam" class="team falcon">🦅 FALCONS</button> <span id="teamStatus">You fight for the Ravens</span><span id="teamRoster">Waiting for players…</span></div>
-<canvas id="game" width="1280" height="720" aria-label="Raven Platforms game"></canvas>
-<div id="help"><b>Controls:</b> A/D or ←/→ = fly left/right · A/D or ←/→ = move sideways · ↑ or Space = flap upward · J or click = wing strike · Shift = guard. Ravens and Falcons are equal team members; no leader role. Multiplayer: open this same link on another device.</div>
+<body><main>
+<header><h1>🐦‍⬛ Raven Platforms</h1><div class="hud">❤ <span id="life">1</span>　★ <span id="score">0</span>　⚔ <span id="scoreboard">0 – 0</span>　<span id="network">Connecting…</span><button id="restart">Restart</button></div></header>
+<nav class="teams"><b>FACTION</b><button id="ravens">🐦‍⬛ RAVENS</button><button id="falcons" class="falcon">🦅 FALCONS</button><span id="teamStatus">Joining…</span></nav>
+<canvas id="game" width="960" height="540" aria-label="Raven Platforms game arena"></canvas>
+<div class="help"><b>Controls:</b> A/D or ←/→ move · Space or ↑ jump/flap · J or click wing strike · hold Shift to block. Protect your Queen and defeat the opposing Queen. Workers respawn; Queens do not.<div class="small" id="roster">Connecting to the arena… Open this page on another device to play together.</div></div>
 </main>
 <script>
-const c=document.getElementById('game'),ctx=c.getContext('2d');
-const hpEl=document.getElementById('hp'),scoreEl=document.getElementById('score'),teamScoreEl=document.getElementById('teamScore'),netEl=document.getElementById('netStatus');
-const MULTIPLAYER_URL='wss://raven-platforms-multiplayer.joserafaellyjr.workers.dev/room?room=main';
-const remotePlayers=new Map();let socket=null;let playerTeam="ravens";
-const keys={};let player,enemies,allies,shots,particles,floatingTexts,score,teamKills,respawnTimer,roundEndTimer,attackTimer,attackFace,frame;
-const WORLD_W=1280,WORLD_H=720; const platforms=[{x:0,y:675,w:1280,h:45},{x:95,y:555,w:250,h:20},{x:935,y:555,w:250,h:20},{x:300,y:445,w:220,h:20},{x:760,y:445,w:220,h:20},{x:515,y:330,w:250,h:20},{x:120,y:270,w:150,h:18},{x:1010,y:270,w:150,h:18}];
-function reset(){player={x:playerTeam==="ravens"?90:1155,y:590,vx:0,vy:0,w:34,h:54,hp:1,ground:false,face:playerTeam==="ravens"?1:-1,inv:0,crouch:false,blocking:false,team:playerTeam};enemies=[];allies=[];const allyLeft=playerTeam==="ravens";const npcSlots=Math.max(0,20-(remotePlayers.size+1)),allySlots=Math.floor(npcSlots/2),enemySlots=npcSlots-allySlots;for(let i=0;i<allySlots;i++){const col=i%5,row=Math.floor(i/5);allies.push({x:allyLeft?35+col*42:1035+col*42,y:570-row*58,vx:0,vy:0,w:34,h:42,face:allyLeft?1:-1,ground:false,cooldown:52,attackTimer:0,blocking:false})}const opposingTeam=playerTeam==="ravens"?"falcons":"ravens";for(let i=0;i<enemySlots;i++)spawn(opposingTeam);shots=[];particles=[];floatingTexts=[];score=0;teamKills={ravens:0,falcons:0};respawnTimer=0;roundEndTimer=0;attackTimer=0;attackFace=1;frame=0;updateHud()}
-function trimNpcPopulation(){const allowed=Math.max(0,20-(remotePlayers.size+1));while(allies.length+enemies.length>allowed){if(enemies.length>=allies.length&&enemies.length)enemies.pop();else if(allies.length)allies.pop();else break}}
-function updateHud(){hpEl.textContent=player.hp;scoreEl.textContent=score;teamScoreEl.textContent=teamKills.ravens+"–"+teamKills.falcons}
-function networkStatus(value){if(netEl)netEl.textContent=value}
-function updateTeamDisplay(){document.getElementById("ravenTeam").classList.toggle("selected",playerTeam==="ravens");document.getElementById("falconTeam").classList.toggle("selected",playerTeam==="falcons");document.getElementById("teamStatus").textContent=playerTeam==="ravens"?"YOUR TEAM: RAVENS":"YOUR TEAM: FALCONS";}
-function updateRosterDisplay(){const roster=[...remotePlayers.values()];const names=roster.map(p=>(p.name||"Player")+" · "+(p.team==="ravens"?"Ravens":"Falcons"));const own=playerTeam==="ravens"?"Ravens":"Falcons";document.getElementById("teamRoster").textContent="Your side: "+own+" · Connected players: "+(roster.length+1)+(names.length?" · "+names.join(" | "):" · Waiting for another player");}
-function chooseTeam(team){if(playerTeam!==team){playerTeam=team;reset()}player.team=team;updateTeamDisplay();updateRosterDisplay();}
-function connectMultiplayer(){
- networkStatus('Connecting…');
- try{
-  const ws=new WebSocket(MULTIPLAYER_URL);socket=ws;
-  ws.addEventListener('open',()=>networkStatus('Online'));
-  ws.addEventListener('message',event=>{
-   let packet;try{packet=JSON.parse(event.data)}catch{return}
-   if(packet.type==='welcome'){
-    remotePlayers.clear();localPlayerId=packet.id||null;
-    for(const p of packet.players||[])if(p&&p.id)remotePlayers.set(p.id,p);
-    const assignedTeam=packet.player?.team||playerTeam;
-    if(assignedTeam!==playerTeam){playerTeam=assignedTeam;reset();}
-    if(packet.player){player.team=playerTeam;player.role=packet.player.role||'worker';}
-    updateTeamDisplay();updateRosterDisplay();
-    trimNpcPopulation();ensureQueenRoster(true);updateTeamDisplay();updateRosterDisplay();
-    networkStatus('Online · '+(remotePlayers.size+1));
-   }else if(packet.type==='join'||packet.type==='state'){
-    const p=packet.player;if(p&&p.id){const old=remotePlayers.get(p.id);remotePlayers.set(p.id,{...p,x:old?.x??p.x,y:old?.y??p.y,targetX:p.x,targetY:p.y,attackStarted:!!p.attack&&!old?.attack});if(p.role==='queen'&&p.team!==playerTeam&&p.alive===false&&!gameOver){finishMatch(playerTeam,'OPPOSING QUEEN DEFEATED')}if(!old)trimNpcPopulation();updateRosterDisplay();networkStatus('Online · '+(remotePlayers.size+1))}
-   }else if(packet.type==='roster'){
-    remotePlayers.clear();for(const p of packet.players||[]){if(p&&p.id&&p.id!==packet.id)remotePlayers.set(p.id,p);else if(p&&p.id===packet.id){const assignedTeam=p.team||playerTeam;if(assignedTeam!==playerTeam){playerTeam=assignedTeam;reset();}player.team=playerTeam;player.role=p.role||'worker';}}
-    trimNpcPopulation();ensureQueenRoster(true);updateTeamDisplay();updateRosterDisplay();networkStatus('Online · '+(remotePlayers.size+1));
-   }else if(packet.type==='leave'){
-    remotePlayers.delete(packet.id);trimNpcPopulation();updateRosterDisplay();networkStatus('Online · '+(remotePlayers.size+1));
-   }
-  });
-  ws.addEventListener('close',()=>{remotePlayers.clear();networkStatus('Reconnecting…');setTimeout(connectMultiplayer,2500)});
-  ws.addEventListener('error',()=>networkStatus('Connection issue'));
- }catch(error){networkStatus('Offline');setTimeout(connectMultiplayer,4000)}
-}
-function drawRemoteKnight(r){
- const localPlayer=player,localAttack=attackTimer;
- player={...localPlayer,face:r.face<0?-1:1,inv:0,crouch:!!r.crouch,blocking:!!r.blocking,team:r.team||"ravens",role:r.role||"worker"};attackTimer=r.attack?12:0;
- drawKnight(r.x,r.y);player=localPlayer;attackTimer=localAttack;
- ctx.save();ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#17324b';ctx.fillStyle='#fff';ctx.strokeText(r.name||'Knight',r.x+17,r.y-15);ctx.fillText(r.name||'Knight',r.x+17,r.y-15);ctx.restore();
-}
-function isBlockingFrom(sourceX){
- const direction=Math.sign(sourceX-(player.x+player.w/2))||player.face;
- return player.blocking&&direction===player.face;
-}
-function isNpcBlockingFrom(npc,sourceX){const direction=Math.sign(sourceX-(npc.x+npc.w/2))||npc.face;return !!npc.blocking&&direction===npc.face}
-function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
-function circle(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
-function spawn(team){team=team||(playerTeam==="ravens"?"falcons":"ravens");const left=team==="ravens";enemies.push({x:left?30+Math.random()*160:1090+Math.random()*160,y:590-Math.random()*90,vx:0,vy:0,w:34,h:46,hp:1,team,face:left?1:-1,ground:false,jumpCooldown:20+Math.random()*30,attackCooldown:52,attackWindup:0,attackTimer:0,blocking:false,stun:0});}
-function landOnPlatforms(actor,previousY){
- actor.ground=false;
- if(actor.vy>=0){
-  for(const p of platforms){
-   if(previousY+actor.h<=p.y+3&&actor.y+actor.h>=p.y&&actor.x+actor.w>p.x&&actor.x<p.x+p.w){
-    actor.y=p.y-actor.h;actor.vy=0;actor.ground=true;break;
-   }
-  }
- }
- if(actor.y>=WORLD_H-actor.h-12){actor.y=WORLD_H-actor.h-12;actor.vy=0;actor.ground=true}
-}
-function resolveBirdCollisions(){
- const birds=[player,...allies,...enemies];
- for(let i=0;i<birds.length;i++)for(let j=i+1;j<birds.length;j++){
-  const a=birds[i],b=birds[j];if(a.dead||b.dead)continue;
-  const ox=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x);
-  const oy=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);
-  if(ox>0&&oy>0){
-   const push=ox/2+0.5,dir=(a.x+a.w/2)<(b.x+b.w/2)?-1:1;
-   a.x+=dir*push;b.x-=dir*push;
-   if(a===player)a.vx+=dir*.25;
-   if(b===player)b.vx-=dir*.25;
-  }
- }
- player.x=Math.max(8,Math.min(WORLD_W-player.w-8,player.x));
-}
-function slash(){
- if(attackTimer>0||respawnTimer>0)return;
- // Match the player's strike rate and reach to the NPCs: one nearby target per strike.
- attackTimer=52;attackFace=player.face;
- const px=player.x+player.w/2,py=player.y+player.h/2;
- const target=enemies.filter(e=>!e.dead).map(e=>({e,dx:e.x+e.w/2-px,dy:e.y+e.h/2-py}))
-  .filter(v=>Math.abs(v.dx)<66&&Math.abs(v.dy)<52&&Math.sign(v.dx||attackFace)===attackFace)
-  .sort((a,b)=>Math.hypot(a.dx,a.dy)-Math.hypot(b.dx,b.dy))[0]?.e;
- if(target){
-  if(isNpcBlockingFrom(target,px)){floatingTexts.push({x:target.x+17,y:target.y-8,text:"BLOCKED!",life:26,color:"#ffe27a"});}
-  else{
-   target.hp=0;target.dead=true;score+=10;teamKills[playerTeam]++;
-   floatingTexts.push({x:target.x+target.w/2,y:target.y-8,text:"+10",life:42,color:"#ffe27a"});
-   for(let i=0;i<12;i++)particles.push({x:target.x+target.w/2,y:target.y+target.h/2,vx:(Math.random()-.5)*7,vy:-Math.random()*5,life:25});
-  }
- }
- updateHud();
-}
-function jump(){if(!respawnTimer&&!player.blocking){player.vy=-12;player.ground=false}}
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if([' ','arrowup','arrowleft','arrowright','shift'].includes(e.key.toLowerCase()))e.preventDefault();if([' ','w','arrowup'].includes(e.key.toLowerCase()))jump();if(e.key.toLowerCase()==='j')slash();});
-addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.code==='ShiftLeft'||e.code==='ShiftRight')keys.shift=false});
-addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
-document.getElementById("ravenTeam").onclick=()=>chooseTeam("ravens");document.getElementById("falconTeam").onclick=()=>chooseTeam("falcons");
-c.addEventListener('pointerdown',e=>{
- const bounds=c.getBoundingClientRect(),scaleX=c.width/bounds.width;
- const clickX=(e.clientX-bounds.left)*scaleX;
- player.face=clickX>=player.x+player.w/2?1:-1;
- slash();
-});document.getElementById('restart').onclick=reset;
-function drawKnight(x,y){
- const team=player.team||playerTeam,face=player.face||1,body=team==="ravens"?"#252936":"#9aa9b8",wing=team==="ravens"?"#41475b":"#d3dce4",beak="#d7a33d";
- ctx.save();if(player.inv>0&&frame%6<3)ctx.globalAlpha=.45;
- ctx.fillStyle="#172b3b55";ctx.beginPath();ctx.ellipse(x+17,y+48,18,5,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle=body;ctx.beginPath();ctx.moveTo(x+14,y+27);ctx.lineTo(x+(face===1?-7:41),y+36);ctx.lineTo(x+(face===1?1:33),y+43);ctx.lineTo(x+25,y+43);ctx.closePath();ctx.fill();ctx.beginPath();ctx.ellipse(x+18,y+34,17,12,-.12,0,Math.PI*2);ctx.fill();
- ctx.fillStyle=wing;ctx.beginPath();ctx.ellipse(x+17,y+34,12,7,-.35+Math.sin(frame*.42)*.2,0,Math.PI*2);ctx.fill();
- ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(x+25,y+23,9,12,.18,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(x+25,y+13,11,0,Math.PI*2);ctx.fill();
- ctx.fillStyle=beak;ctx.beginPath();ctx.moveTo(x+25+face*7,y+12);ctx.lineTo(x+25+face*18,y+16);ctx.lineTo(x+25+face*7,y+20);ctx.closePath();ctx.fill();
- circle(x+25+face*3,y+10,2.7,"#fff");circle(x+25+face*3,y+10,1.35,"#172333");
- ctx.strokeStyle="#c88d3d";ctx.lineWidth=2.5;for(const fx of [12,23]){ctx.beginPath();ctx.moveTo(x+fx,y+43);ctx.lineTo(x+fx,y+49);ctx.lineTo(x+fx+4,y+49);ctx.moveTo(x+fx,y+49);ctx.lineTo(x+fx-3,y+51);ctx.stroke()}
- if(player.blocking){ctx.strokeStyle="#ffe27a";ctx.lineWidth=3;ctx.shadowColor="#ffe27a";ctx.shadowBlur=12;ctx.beginPath();ctx.arc(x+17,y+32,27,face===1?-.9:Math.PI-.9,face===1?.9:Math.PI+.9);ctx.stroke()}
- if(attackTimer>0){ctx.strokeStyle="#fff0a0";ctx.lineWidth=5;ctx.shadowColor="#ffe66d";ctx.shadowBlur=14;ctx.beginPath();ctx.arc(x+17+face*15,y+30,20,face===1?-.9:Math.PI-.9,face===1?.9:Math.PI+.9);ctx.stroke()}
- ctx.restore();
-}
-function drawEnemy(e){
- const raven=e.team==="ravens",body=raven?"#252936":"#a8b7c4",wing=raven?"#41475b":"#dce4eb",beak="#d89b3e",face=e.face||1;
- ctx.save();ctx.fillStyle="#172b3b55";ctx.beginPath();ctx.ellipse(e.x+e.w/2,e.y+e.h+1,17,4,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(e.x+15,e.y+30,15,11,-.15,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(e.x+8,e.y+29);ctx.lineTo(e.x+(face===1?-9:39),e.y+39);ctx.lineTo(e.x+8,e.y+40);ctx.closePath();ctx.fill();
- ctx.fillStyle=wing;ctx.beginPath();ctx.ellipse(e.x+14,e.y+30,11,6,-.3+Math.sin(frame*.42+e.x*.01)*.2,0,Math.PI*2);ctx.fill();
- ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(e.x+23,e.y+20,8,11,.15,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(e.x+24,e.y+10,9,0,Math.PI*2);ctx.fill();
- ctx.fillStyle=beak;ctx.beginPath();ctx.moveTo(e.x+29,e.y+9);ctx.lineTo(e.x+29+face*10,e.y+13);ctx.lineTo(e.x+29,e.y+16);ctx.closePath();ctx.fill();circle(e.x+26+face*2,e.y+8,2,"#fff");circle(e.x+26+face*2,e.y+8,1,"#182333");
- ctx.strokeStyle="#c88d3d";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(e.x+12,e.y+39);ctx.lineTo(e.x+12,e.y+45);ctx.lineTo(e.x+17,e.y+45);ctx.moveTo(e.x+23,e.y+39);ctx.lineTo(e.x+23,e.y+45);ctx.lineTo(e.x+27,e.y+45);ctx.stroke();
- if(e.blocking){ctx.strokeStyle="#ffe27a";ctx.lineWidth=4;ctx.shadowColor="#ffe27a";ctx.shadowBlur=16;ctx.beginPath();ctx.arc(e.x+17,e.y+25,29,face===1?-.9:Math.PI-.9,face===1?.9:Math.PI+.9);ctx.stroke();ctx.shadowBlur=0}
- if(e.attackWindup>0){ctx.strokeStyle="#ffdf72";ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x+17,e.y+18,18,-Math.PI/2,-Math.PI/2+(18-e.attackWindup)/18*Math.PI*2);ctx.stroke()}
- if(e.attackTimer>0){ctx.save();ctx.lineCap="round";ctx.strokeStyle="#fff4a3";ctx.lineWidth=10;ctx.shadowColor="#ffcf50";ctx.shadowBlur=24;ctx.beginPath();ctx.arc(e.x+17+face*20,e.y+28,29,face===1?-.95:Math.PI-.95,face===1?.95:Math.PI+.95);ctx.stroke();ctx.strokeStyle="#ff9e32";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(e.x+17,e.y+28);ctx.lineTo(e.x+17+face*43,e.y+28);ctx.stroke();ctx.restore()}
- ctx.shadowBlur=0;ctx.fillStyle="#402d39";ctx.fillRect(e.x+2,e.y-9,e.w,4);ctx.fillStyle="#73df79";ctx.fillRect(e.x+2,e.y-9,e.w*Math.max(0,e.hp),4);ctx.restore();
-}
-function drawAlly(a){
- const old=player,oldAttack=attackTimer;player={...old,x:a.x,y:a.y,face:a.face,team:playerTeam,inv:0,blocking:!!a.blocking};attackTimer=0;drawKnight(a.x,a.y);player=old;attackTimer=oldAttack;
- if(a.attackTimer>0){const f=a.face||1,cx=a.x+17+f*22,cy=a.y+25;ctx.save();ctx.lineCap="round";ctx.shadowColor="#fff17a";ctx.shadowBlur=25;ctx.strokeStyle="#fff7bd";ctx.lineWidth=11;ctx.beginPath();ctx.arc(cx,cy,27,f===1?-.95:Math.PI-.95,f===1?.95:Math.PI+.95);ctx.stroke();ctx.strokeStyle="#ff9e32";ctx.lineWidth=4;ctx.beginPath();ctx.arc(cx,cy,35,f===1?-.8:Math.PI-.8,f===1?.8:Math.PI+.8);ctx.stroke();ctx.restore()}
- ctx.save();ctx.fillStyle="#fff";ctx.font="900 11px system-ui";ctx.textAlign="center";ctx.lineWidth=3;ctx.strokeStyle="#182c48";ctx.restore();
-}
-function draw(){ctx.clearRect(0,0,WORLD_W,WORLD_H);ctx.save();
-const sky=ctx.createLinearGradient(0,0,0,WORLD_H);sky.addColorStop(0,'#4aa8ed');sky.addColorStop(.62,'#c7edff');sky.addColorStop(1,'#f8dfaa');ctx.fillStyle=sky;ctx.fillRect(0,0,WORLD_W,WORLD_H);
-
-// Distant mountains and a grand castle give the arena depth.
-ctx.fillStyle='#77a9a0';ctx.beginPath();ctx.moveTo(0,325);ctx.lineTo(95,205);ctx.lineTo(175,305);ctx.lineTo(285,185);ctx.lineTo(405,322);ctx.lineTo(545,210);ctx.lineTo(675,320);ctx.lineTo(790,190);ctx.lineTo(960,325);ctx.closePath();ctx.fill();
-ctx.fillStyle='#a6c9b8';ctx.beginPath();ctx.moveTo(0,350);ctx.lineTo(170,260);ctx.lineTo(310,350);ctx.lineTo(485,255);ctx.lineTo(650,350);ctx.lineTo(820,250);ctx.lineTo(960,345);ctx.closePath();ctx.fill();
-ctx.fillStyle='#71899a';ctx.fillRect(380,190,200,170);ctx.fillRect(355,225,250,135);
-ctx.fillStyle='#8da4b1';ctx.fillRect(395,165,48,195);ctx.fillRect(515,165,48,195);ctx.fillRect(445,220,70,140);
-ctx.fillStyle='#dce8e8';ctx.fillRect(403,177,32,180);ctx.fillRect(523,177,32,180);ctx.fillRect(453,230,54,125);
-ctx.fillStyle='#526b82';ctx.beginPath();ctx.moveTo(388,168);ctx.lineTo(419,115);ctx.lineTo(450,168);ctx.fill();ctx.beginPath();ctx.moveTo(508,168);ctx.lineTo(539,115);ctx.lineTo(570,168);ctx.fill();ctx.beginPath();ctx.moveTo(438,222);ctx.lineTo(480,160);ctx.lineTo(522,222);ctx.fill();
-ctx.fillStyle='#ffe3a0';for(const wx of [410,530]){ctx.beginPath();ctx.arc(wx,220,8,Math.PI,0);ctx.fillRect(wx-8,220,16,18);ctx.fill()}
-ctx.fillStyle='#425c76';ctx.fillRect(467,275,26,85);
-ctx.fillStyle='#f0c45d';ctx.fillRect(476,287,8,12);
-// Tiny birds drift across the distant sky.
-ctx.strokeStyle='#365b70';ctx.lineWidth=2;for(let i=0;i<3;i++){const bx=(frame*.7+i*170)%1040-30,by=130+(i%2)*30;ctx.beginPath();ctx.moveTo(bx-7,by+3);ctx.quadraticCurveTo(bx,by-5,bx+7,by+3);ctx.stroke()}
-ctx.fillStyle='#8bc9b2';ctx.beginPath();ctx.moveTo(0,365);ctx.quadraticCurveTo(180,245,360,365);ctx.quadraticCurveTo(570,255,760,360);ctx.quadraticCurveTo(870,300,960,350);ctx.lineTo(960,490);ctx.lineTo(0,490);ctx.fill();
-ctx.fillStyle='#ffffffaa';for(let i=0;i<4;i++){let x=((i*255+frame*.18)%1120)-80,y=75+(i%2)*55;ctx.beginPath();ctx.arc(x,y,17,0,Math.PI*2);ctx.arc(x+20,y-8,22,0,Math.PI*2);ctx.arc(x+43,y,16,0,Math.PI*2);ctx.fill()}
-const sun=ctx.createRadialGradient(820,90,8,820,90,62);sun.addColorStop(0,'#fff9c7');sun.addColorStop(1,'#ffd05a00');ctx.fillStyle=sun;ctx.beginPath();ctx.arc(820,90,62,0,Math.PI*2);ctx.fill();circle(820,90,28,'#ffe58a');
-
-// Sun rays, drifting cloud wisps, and distant pennants add depth.
-ctx.save();ctx.globalAlpha=.18;ctx.strokeStyle="#fff4c2";ctx.lineWidth=2;
-for(let ray=0;ray<12;ray++){const ang=ray*Math.PI/6;ctx.beginPath();ctx.moveTo(820+Math.cos(ang)*38,90+Math.sin(ang)*38);ctx.lineTo(820+Math.cos(ang)*68,90+Math.sin(ang)*68);ctx.stroke()}
-ctx.restore();
-for(let i=0;i<7;i++){const cx=((i*191+frame*.32)%1120)-80,cy=45+(i%3)*42;ctx.save();ctx.globalAlpha=.12;ctx.fillStyle="#fff";ctx.beginPath();ctx.ellipse(cx,cy,48,5,0,0,Math.PI*2);ctx.fill();ctx.restore()}
-ctx.fillStyle="#9eafbd";ctx.fillRect(0,300,960,155);ctx.fillStyle='#d9e0e2';ctx.fillRect(0,314,960,128);for(let x=12;x<960;x+=48){ctx.fillStyle='#8398a9';ctx.fillRect(x,294,28,28);ctx.fillStyle='#e8eef0';ctx.fillRect(x+4,298,20,12)}
-for(const tx of [24,855]){ctx.fillStyle='#7d91a4';ctx.fillRect(tx,244,82,210);ctx.fillStyle='#dfe7e9';ctx.fillRect(tx+8,254,66,190);ctx.fillStyle='#73899b';ctx.fillRect(tx-8,230,98,24);for(let j=0;j<4;j++)ctx.fillRect(tx+j*25,213,15,20);ctx.fillStyle='#536b80';ctx.fillRect(tx+33,315,16,48);ctx.fillStyle='#6a8294';ctx.fillRect(tx+18,280,12,24);ctx.fillRect(tx+52,280,12,24)}
-ctx.fillStyle='#4e9b52';ctx.fillRect(0,465,960,75);ctx.fillStyle='#78c85e';ctx.fillRect(0,456,960,17);ctx.fillStyle='#b9e77a';for(let x=0;x<960;x+=24)ctx.fillRect(x,457+(x%3)*2,9,3);
-ctx.restore();
-
-// Faction pennants frame the battlefield.
-ctx.save();
-const bannerGlow=ctx.createLinearGradient(0,0,WORLD_W,0);bannerGlow.addColorStop(0,"#17233e");bannerGlow.addColorStop(.5,"#29466a");bannerGlow.addColorStop(1,"#17233e");
-ctx.fillStyle=bannerGlow;ctx.fillRect(0,0,WORLD_W,54);
-ctx.fillStyle="#a9c8e8";ctx.globalAlpha=.28;ctx.fillRect(0,53,WORLD_W,2);ctx.globalAlpha=1;
-ctx.font="900 22px system-ui";ctx.textAlign="left";ctx.fillStyle="#d9e8ff";ctx.fillText("RAVENS",28,34);
-ctx.textAlign="right";ctx.fillStyle="#fff0c9";ctx.fillText("FALCONS",WORLD_W-28,34);
-ctx.textAlign="center";ctx.fillStyle="#ffffff";ctx.font="800 14px system-ui";ctx.fillText("SKYFRONT ARENA",WORLD_W/2,33);
-ctx.restore();
-platforms.forEach((p,i)=>{
- ctx.save();ctx.shadowColor='#243a42';ctx.shadowBlur=9;ctx.shadowOffsetY=5;
- ctx.fillStyle='#514b53';ctx.fillRect(p.x,p.y+5,p.w,p.h);
- ctx.shadowBlur=0;ctx.shadowOffsetY=0;
- const stone=ctx.createLinearGradient(p.x,p.y,p.x,p.y+p.h);stone.addColorStop(0,i%2?'#c49a70':'#c5a47d');stone.addColorStop(1,'#755b4e');
- ctx.fillStyle=stone;ctx.fillRect(p.x,p.y+7,p.w,p.h-7);
- ctx.fillStyle='#4e9e50';ctx.fillRect(p.x-3,p.y,p.w+6,9);ctx.fillStyle='#b9ed78';ctx.fillRect(p.x-3,p.y,p.w+6,3);
- for(let xx=p.x+13;xx<p.x+p.w-8;xx+=30){ctx.fillStyle='#d2b18a';ctx.fillRect(xx,p.y+12,9,3);ctx.fillStyle='#806b5b';ctx.fillRect(xx+12,p.y+19,5,2)}
- ctx.restore();
- });
-ctx.fillStyle='#594b43';ctx.fillRect(112,260,5,55);ctx.fillStyle='#d94e4e';ctx.beginPath();ctx.moveTo(117,263);ctx.lineTo(150,273);ctx.lineTo(117,284);ctx.fill();ctx.fillStyle='#594b43';ctx.fillRect(840,260,5,55);ctx.fillStyle='#e7bd4d';ctx.beginPath();ctx.moveTo(840,263);ctx.lineTo(873,273);ctx.lineTo(840,284);ctx.fill();
-enemies.forEach(drawEnemy);allies.forEach(drawAlly);remotePlayers.forEach(drawRemoteKnight);shots.forEach(s=>{ctx.save();ctx.lineCap="round";ctx.strokeStyle=s.team==="ravens"?"#c7a0ff":"#78efff";ctx.lineWidth=12;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=28;ctx.beginPath();ctx.moveTo(s.x-s.vx*5,s.y-s.vy*5);ctx.lineTo(s.x,s.y);ctx.stroke();ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(s.x,s.y,6,0,Math.PI*2);ctx.fill();ctx.restore()});particles.forEach(p=>{ctx.save();ctx.globalAlpha=Math.max(0,p.life/25);ctx.shadowColor='#ffe36e';ctx.shadowBlur=12;circle(p.x,p.y,3+p.life*.04,'#ffe36e');ctx.restore()});ctx.save();ctx.globalAlpha=.18;ctx.fillStyle=playerTeam==="ravens"?"#8cbcff":"#ffe5a2";ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=28;ctx.beginPath();ctx.ellipse(player.x+17,player.y+27,29,35,0,0,Math.PI*2);ctx.fill();ctx.restore();ctx.save();ctx.font="900 15px system-ui";ctx.textAlign="center";ctx.lineWidth=4;ctx.strokeStyle="#14243a";ctx.fillStyle="#fff";ctx.strokeText("YOU",player.x+17,player.y-12);ctx.fillText("YOU",player.x+17,player.y-12);ctx.restore();drawKnight(player.x,player.y);
-floatingTexts.forEach(t=>{ctx.save();ctx.globalAlpha=Math.min(1,t.life/14);ctx.font='900 17px system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#182a42';ctx.fillStyle=t.color;ctx.strokeText(t.text,t.x,t.y);ctx.fillText(t.text,t.x,t.y);ctx.restore()});
-ctx.save();ctx.fillStyle='#14243acc';ctx.fillRect(18,672,300,32);ctx.fillStyle="#e8f1ff";ctx.font="bold 13px system-ui";ctx.textAlign="left";ctx.fillText("WING STRIKE",29,692);ctx.fillStyle="#394c62";ctx.fillRect(91,682,88,10);ctx.fillStyle=attackTimer>0?"#ffd45c":"#77e39a";ctx.fillRect(91,682,88*(1-attackTimer/16),10);ctx.fillStyle=player.blocking?"#ffe27a":"#b8c9dc";ctx.fillText(attackTimer>0?"STRIKING":"READY",190,692);ctx.restore();
-
-if(player.blocking){ctx.save();ctx.globalAlpha=.18;ctx.fillStyle='#ffe58a';ctx.beginPath();ctx.arc(player.x+17,player.y+25,32,0,Math.PI*2);ctx.fill();ctx.restore()}
-
-// Soft edge vignette makes the bright playfield feel less flat.
-const vignette=ctx.createRadialGradient(640,360,250,640,360,900);vignette.addColorStop(0,"#14243a00");vignette.addColorStop(1,"#14243a55");ctx.fillStyle=vignette;ctx.fillRect(0,0,WORLD_W,WORLD_H);
-
-}function update(){
- frame++;
- if(roundEndTimer>0){roundEndTimer--;if(roundEndTimer===0)reset();return}
- if(respawnTimer===0){
- player.blocking=!!keys.shift;player.crouch=false;
- let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
- player.vx+=(dx*0.62-player.vx*0.13)*(player.blocking?0.65:1);
- player.vy=Math.min(7.5,player.vy+0.34);
- if((keys.arrowup||keys[" "])&&!player.flapHeld){player.vy=-6.2;player.flapHeld=true;player.flapFX=10}
- if(!keys.arrowup&&!keys[" "])player.flapHeld=false;
- if(player.flapFX>0)player.flapFX--;
- player.x=Math.max(8,Math.min(WORLD_W-player.w-8,player.x+player.vx));
- const previousPlayerY=player.y;
- player.y=Math.max(12,Math.min(WORLD_H-player.h-12,player.y+player.vy));
- player.ground=false;
- // Land on platform tops while descending; flapping still works in midair.
- if(player.vy>=0){
-  for(const p of platforms){
-   if(previousPlayerY+player.h<=p.y+2&&player.y+player.h>=p.y&&player.x+player.w>p.x&&player.x<p.x+p.w){
-    player.y=p.y-player.h;player.vy=0;player.ground=true;break;
-   }
-  }
- }
- if(player.y>=WORLD_H-player.h-12){player.y=WORLD_H-player.h-12;player.vy=0;player.ground=true}
- if(dx)player.face=dx>0?1:-1;
- if(player.inv>0)player.inv--;if(attackTimer>0)attackTimer--;
- }
- for(const r of remotePlayers.values()){
-  if(r.attackStarted){r.attackStarted=false;const otherTeam=r.team&&r.team!==playerTeam;const rx=r.x+17,ry=r.y+25,px=player.x+17,py=player.y+25;const facing=r.face<0?-1:1;const inFront=(px-rx)*facing>0;if(otherTeam&&respawnTimer===0&&Math.abs(px-rx)<105&&Math.abs(py-ry)<78&&inFront&&player.inv===0){if(!isBlockingFrom(rx)){teamKills[r.team]++;player.hp=0;player.inv=90;respawnTimer=player.role==="queen"?1e9:90;floatingTexts.push({x:px,y:py-20,text:"KNOCKED OUT",life:38,color:"#ff7777"});updateHud()}}}
- }
- // All NPCs are created together in reset(); no delayed reinforcements.
- for(const a of allies){
-  if(a.attackTimer>0)a.attackTimer--;
-  // Workers coordinate: defend the Queen first, then spread across nearby threats.
-  const queenRemote=[...remotePlayers.values()].find(p=>p.team===playerTeam&&p.role==="queen"&&p.alive!==false);
-  const queenX=player.role==="queen"?player.x+player.w/2:(queenRemote?.x??player.x)+17;
-  const queenY=player.role==="queen"?player.y+player.h/2:(queenRemote?.y??player.y)+25;
-  const livingEnemies=enemies.filter(e=>!e.dead);
-  const queenThreats=livingEnemies.filter(e=>Math.hypot(e.x+e.w/2-queenX,e.y+e.h/2-queenY)<230);
-  const pool=queenThreats.length?queenThreats:livingEnemies;
-  const target=pool.sort((u,v)=>Math.hypot(u.x+u.w/2-queenX,u.y+u.h/2-queenY)-Math.hypot(v.x+v.w/2-queenX,v.y+v.h/2-queenY))[allies.indexOf(a)%Math.max(1,pool.length)]||null;
-  let tx=target?target.x+target.w/2:queenX+Math.sin(frame*.035+allies.indexOf(a)*2)*95;
-  let ty=target?target.y+target.h/2:queenY-45+Math.cos(frame*.04+allies.indexOf(a)*2)*35;
-  let ax=tx-(a.x+a.w/2),ay=ty-(a.y+a.h/2),dist=Math.hypot(ax,ay);const trainingBoost=1;
-  a.vx+=(Math.max(-4.2,Math.min(4.2,ax*.052))-a.vx)*.13;
-  a.vy=Math.max(-6.2,Math.min(6.2,a.vy*.86+Math.max(-.2,Math.min(.2,ay*.022))));
-  if(dist>65&&frame%(30+allies.indexOf(a)*4)===0)a.vy-=3.4;
-  const oldAllyY=a.y;a.x=Math.max(8,Math.min(WORLD_W-a.w-8,a.x+a.vx));a.y=Math.max(45,Math.min(WORLD_H-a.h-12,a.y+a.vy));landOnPlatforms(a,oldAllyY);
-  a.face=ax<0?-1:1;a.cooldown--;
-  a.blocking=!!(target&&dist<88&&dist>28&&((frame+allies.indexOf(a)*17)%100)<32);
-  if(target&&dist<66&&a.cooldown<=0&&!isNpcBlockingFrom(target,a.x+a.w/2)){
-   a.attackTimer=18;target.dead=true;score+=10;teamKills[playerTeam]++;
-   
-   floatingTexts.push({x:target.x+16,y:target.y-8,text:"ALLY STRIKE +"+(10),life:38,color:"#a8eaff"});
-   for(let k=0;k<7;k++)particles.push({x:target.x+17,y:target.y+22,vx:(Math.random()-.5)*6,vy:-Math.random()*4,life:22});
-   updateHud();a.cooldown=52;
-  }
- }
- allies=allies.filter(a=>!a.dead);
- for(const e of enemies){
-  if(e.attackTimer>0)e.attackTimer--;
-  const targets=[];
-  if(respawnTimer===0)targets.push({kind:"player",ref:player,x:player.x+player.w/2,y:player.y+player.h/2});
-  for(const a of allies)targets.push({kind:"ally",ref:a,x:a.x+a.w/2,y:a.y+a.h/2});
-  targets.sort((u,v)=>Math.hypot(u.x-(e.x+e.w/2),u.y-(e.y+e.h/2))-Math.hypot(v.x-(e.x+e.w/2),v.y-(e.y+e.h/2)));
-  const target=targets[0]||null;
-  const dx=target?target.x-(e.x+e.w/2):0,dy=target?target.y-(e.y+e.h/2):0;
-  const distance=target?Math.hypot(dx,dy):999;
-  e.face=dx<0?-1:1;e.blocking=!!(target&&distance<88&&distance>28&&((frame+enemies.indexOf(e)*19)%100)<32);e.attackCooldown--;
-  const desiredX=dx;
-  const speed=4.2;
-  e.vx+=(Math.max(-speed,Math.min(speed,desiredX*.052))-e.vx)*.13;
-  e.vy=Math.max(-5.5,Math.min(5.5,e.vy*.86+Math.max(-.2,Math.min(.2,dy*.022))));
-  if(distance>80&&frame%(30+enemies.indexOf(e)*4)===0)e.vy-=3.4;
-  const oldEnemyY=e.y;e.x=Math.max(8,Math.min(WORLD_W-e.w-8,e.x+e.vx));e.y=Math.max(45,Math.min(WORLD_H-e.h-12,e.y+e.vy));landOnPlatforms(e,oldEnemyY);
-  if(target&&distance<66&&e.attackCooldown<=0){
-   e.attackTimer=18;
-   if(target.kind==="player"){
-    if(player.inv===0&&respawnTimer===0){
-     if(!isBlockingFrom(e.x+e.w/2)){teamKills[e.team]++;player.hp=0;player.inv=90;respawnTimer=player.role==="queen"?1e9:90;floatingTexts.push({x:player.x+17,y:player.y-8,text:"KNOCKED OUT",life:38,color:"#ff7777"});updateHud()}
-     else floatingTexts.push({x:player.x+17,y:player.y-8,text:"BLOCKED!",life:30,color:"#ffe27a"});
-    }
-   }else if(!isNpcBlockingFrom(target.ref,e.x+e.w/2)){
-    target.ref.dead=true;floatingTexts.push({x:target.x,y:target.y-10,text:"ALLY DOWN",life:32,color:"#ffb0a0"});
-   }else{floatingTexts.push({x:target.x,y:target.y-10,text:"BLOCKED!",life:28,color:"#ffe27a"});
-    for(let k=0;k<6;k++)particles.push({x:target.x+17,y:target.y+20,vx:(Math.random()-.5)*5,vy:-Math.random()*4,life:20});
-   }
-   e.attackCooldown=52;
-  }
- }
- enemies=enemies.filter(e=>!e.dead);
- resolveBirdCollisions();
- // Queen mode owns victory conditions. A team only loses when its Queen is defeated.
- for(const shot of shots){
-  shot.x+=shot.vx;shot.y+=shot.vy;shot.life--;
-  let hitAlly=null;
-  for(const a of allies){if(!a.dead&&Math.abs(shot.x-(a.x+a.w/2))<22&&Math.abs(shot.y-(a.y+a.h/2))<25){hitAlly=a;break}}
-  if(hitAlly){hitAlly.dead=true;shot.dead=true;floatingTexts.push({x:hitAlly.x,y:hitAlly.y-8,text:"ALLY DOWN",life:32,color:"#ffb0a0"});continue}
-  if(Math.abs(shot.x-(player.x+player.w/2))<23&&Math.abs(shot.y-(player.y+player.h/2))<28&&player.inv===0&&respawnTimer===0){
-   if(!isBlockingFrom(shot.sourceX)){teamKills[shot.team||"falcons"]++;player.hp=0;player.inv=90;respawnTimer=player.role==="queen"?1e9:90;floatingTexts.push({x:player.x+17,y:player.y-8,text:"KNOCKED OUT",life:38,color:"#ff7777"});updateHud()}
-   else floatingTexts.push({x:player.x+17,y:player.y-8,text:"BLOCKED!",life:30,color:"#ffe27a"});
-   shot.dead=true;
-  }
- }
- allies=allies.filter(a=>!a.dead);
- shots=shots.filter(shot=>!shot.dead&&shot.life>0&&shot.x>-10&&shot.x<1290&&shot.y>-20&&shot.y<740);
- particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.life--});particles=particles.filter(p=>p.life>0);
- floatingTexts.forEach(t=>{t.y-=.65;t.life--});floatingTexts=floatingTexts.filter(t=>t.life>0);
- 
-}
-function loop(){update();
- if(frame%3===0&&socket&&socket.readyState===WebSocket.OPEN){
-  try{socket.send(JSON.stringify({type:'state',x:player.x,y:player.y,face:player.face,attack:attackTimer>0,crouch:player.crouch,blocking:player.blocking,team:playerTeam,role:player.role||"worker",alive:player.hp>0}))}catch{}
- }
- remotePlayers.forEach(p=>{if(p.targetX!==undefined){p.x+=(p.targetX-p.x)*.32;p.y+=(p.targetY-p.y)*.32}});draw();requestAnimationFrame(loop)}
-reset();chooseTeam("ravens");connectMultiplayer();loop();
-</script>
-<script>
-/* 5v5 Queen-and-workers mode layered onto the existing Raven Platforms engine. */
-let localPlayerId = null;
-let gameOver = false;
-let rosterFillFrame = 0;
-let matchNotice = "Protect your Queen. Defeat the enemy Queen.";
-const modePanel=document.createElement("section");
-modePanel.id="queenModePanel";
-modePanel.innerHTML='<div class="qm-head"><strong>SKYFRONT ROYAL BATTLE</strong><span id="qm-role">ROLE: QUEEN</span></div><div class="qm-grid"><div><b>🐦‍⬛ RAVENS</b><span id="qm-ravens">5 / 5</span></div><div><b>🦅 FALCONS</b><span id="qm-falcons">5 / 5</span></div><div class="qm-objective"><b>MAIN OBJECTIVE</b><span id="qm-objective">Defeat the opposing Queen</span></div></div><div id="qm-tip">One Queen and four workers per team. Workers respawn; Queens do not.</div>';
-document.getElementById("teams").after(modePanel);
-const qmStyle=document.createElement("style");
-qmStyle.textContent='#queenModePanel{margin:0 0 12px;padding:12px 15px;border:1px solid #8eacd0;border-radius:14px;background:linear-gradient(110deg,#142743,#263e60);box-shadow:0 9px 24px #0005;color:#eef6ff;font-size:13px}.qm-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:9px;letter-spacing:.5px}#qm-role{padding:4px 9px;border-radius:99px;background:#f5d477;color:#382c15;font-weight:900}.qm-grid{display:grid;grid-template-columns:1fr 1fr 2fr;gap:8px}.qm-grid>div{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;background:#ffffff12;border-radius:8px}.qm-grid>div:first-child b{color:#a9d6ff}.qm-grid>div:nth-child(2) b{color:#ffdc91}#qm-tip{margin-top:8px;color:#c9dcf2;font-size:12px}@media(max-width:650px){.qm-grid{grid-template-columns:1fr 1fr}.qm-objective{grid-column:1/-1}}';
-document.head.append(qmStyle);
-function opposingTeamName(){return playerTeam==="ravens"?"falcons":"ravens"}
-function makeWorkerBot(i){const left=playerTeam==="ravens";return{x:left?45+(i%4)*38:1060+(i%4)*38,y:575-Math.floor(i/4)*55,vx:0,vy:0,w:34,h:42,face:left?1:-1,ground:false,cooldown:52,attackTimer:0,blocking:false,team:playerTeam,role:"worker"}}
-function ensureQueenRoster(force=false){if(!player||!Array.isArray(allies)||!Array.isArray(enemies))return;const remote=[...remotePlayers.values()];const same=remote.filter(p=>p.team===playerTeam);const opposite=remote.filter(p=>p.team===opposingTeamName());const wantedAllies=Math.max(0,4-same.length);const wantedEnemies=Math.max(0,5-opposite.length);while(allies.length>wantedAllies)allies.pop();while(enemies.length>wantedEnemies)enemies.pop();if(force||frame-rosterFillFrame>=60){while(allies.length<wantedAllies)allies.push(makeWorkerBot(allies.length));while(enemies.length<wantedEnemies)spawn(opposingTeamName());rosterFillFrame=frame}assignQueenRoles(same,opposite)}
-function assignQueenRoles(same,opposite){const remoteQueen=same.some(p=>p.role==="queen");player.role=remoteQueen?"worker":"queen";player.team=playerTeam;for(const a of allies){a.role="worker";a.team=playerTeam}const enemyRemoteQueen=opposite.some(p=>p.role==="queen");enemies.forEach((e,i)=>{e.team=opposingTeamName();e.role=(!enemyRemoteQueen&&opposite.length===0&&i===0)?"queen":"worker"})}
-function finishMatch(winner,reason){if(gameOver)return;gameOver=true;roundEndTimer=180;matchNotice=reason;floatingTexts.push({x:WORLD_W/2,y:WORLD_H/2,text:(winner==="ravens"?"RAVENS":"FALCONS")+" WIN!",life:180,color:"#ffe27a"});floatingTexts.push({x:WORLD_W/2,y:WORLD_H/2+42,text:reason,life:180,color:"#ffffff"})}
-const originalResetForQueens=reset;reset=function(){gameOver=false;originalResetForQueens();ensureQueenRoster(true)};
-const originalUpdateForQueens=update;update=function(){const enemyQueenBefore=enemies?.find(e=>e.role==="queen"&&!e.dead);originalUpdateForQueens();if(enemyQueenBefore&&enemyQueenBefore.dead)finishMatch(playerTeam,"ENEMY QUEEN DEFEATED");if(player&&player.hp<=0&&player.role==="queen"&&!gameOver)finishMatch(opposingTeamName(),"YOUR QUEEN WAS DEFEATED");if(respawnTimer>0&&respawnTimer<1e9&&!gameOver){respawnTimer--;if(respawnTimer===0){player.x=playerTeam==="ravens"?90:1155;player.y=590;player.vx=0;player.vy=0;player.hp=1;player.inv=90;player.ground=false;floatingTexts.push({x:player.x+17,y:player.y-10,text:"BACK IN THE FIGHT",life:38,color:"#b9f4bd"})}}ensureQueenRoster(false);renderQueenHud()};
-function renderQueenHud(){if(!player)return;const remote=[...remotePlayers.values()];const ravens=remote.filter(p=>p.team==="ravens").length+(playerTeam==="ravens"?1:0);const falcons=remote.filter(p=>p.team==="falcons").length+(playerTeam==="falcons"?1:0);const ravenBots=playerTeam==="ravens"?allies.length:enemies.length;const falconBots=playerTeam==="falcons"?allies.length:enemies.length;document.getElementById("qm-ravens").textContent=Math.min(5,ravens+ravenBots)+" / 5";document.getElementById("qm-falcons").textContent=Math.min(5,falcons+falconBots)+" / 5";document.getElementById("qm-role").textContent=player.role==="queen"?"👑 QUEEN":"⚔ WORKER";document.getElementById("qm-objective").textContent=gameOver?matchNotice:"Defeat the opposing Queen";document.getElementById("qm-tip").textContent=player.role==="queen"?"You are your team's Queen. Stay protected: if you fall, your team loses.":"You are a worker. Protect your Queen and attack the enemy Queen. You respawn after being knocked out."}
-function drawQueenCrown(x,y){ctx.save();ctx.translate(x+25,y+1);ctx.fillStyle="#ffd65b";ctx.strokeStyle="#714b18";ctx.lineWidth=1.5;ctx.shadowColor="#ffdc70";ctx.shadowBlur=10;ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(-9,-10);ctx.lineTo(-3,-5);ctx.lineTo(0,-14);ctx.lineTo(4,-5);ctx.lineTo(10,-10);ctx.lineTo(9,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
-const originalDrawKnightQueen=drawKnight;drawKnight=function(x,y){originalDrawKnight(x,y);if((window.__queenRenderRole||player.role)==="queen")drawQueenCrown(x,y)};
-const originalDrawRemoteQueen=drawRemoteKnight;drawRemoteKnight=function(r){const previous=window.__queenRenderRole;window.__queenRenderRole=r.role||"worker";originalDrawRemoteQueen(r);window.__queenRenderRole=previous};
-const originalDrawEnemyQueen=drawEnemy;drawEnemy=function(e){originalDrawEnemyQueen(e);if(e.role==="queen")drawQueenCrown(e.x,e.y)};
-const originalSlashQueen=slash;slash=function(){const queen=enemies.find(e=>e.role==="queen"&&!e.dead);originalSlashQueen();if(queen&&queen.dead)finishMatch(playerTeam,"ENEMY QUEEN DEFEATED")};
-renderQueenHud();reset();
+"use strict";
+(function(){
+const canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
+const W=960,H=540,GROUND=500;
+const $=id=>document.getElementById(id);
+const net=$("network"),life=$("life"),scoreEl=$("score"),board=$("scoreboard"),roster=$("roster"),teamStatus=$("teamStatus");
+const WS_URL="wss://raven-platforms-multiplayer.joserafaellyjr.workers.dev/room?room=main";
+const keys=Object.create(null),remotes=new Map(),bots=[];
+let socket=null,player,team="ravens",role="worker",score=0,kills={ravens:0,falcons:0},frame=0,attackCooldown=0,attackFlash=0,respawn=0,matchOver=false,matchMessage="",lastSent=0;
+const platforms=[{x:80,y:400,w:210},{x:355,y:330,w:250},{x:670,y:400,w:210},{x:390,y:225,w:180}];
+const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function makeBird(x,y,t,r="worker",human=false){return{id:"",x,y,vx:0,vy:0,w:28,h:38,team:t,role:r,face:t==="ravens"?1:-1,block:false,attack:0,ground:false,human,alive:true,respawn:0,think:0}}
+function resetLocal(){player=makeBird(team==="ravens"?90:842,GROUND-38,team,role,true);score=0;kills={ravens:0,falcons:0};respawn=0;matchOver=false;matchMessage="";attackCooldown=0;attackFlash=0;scoreEl.textContent="0";updateHud()}
+function updateHud(){life.textContent=player&&player.alive?"1":"0";scoreEl.textContent=score;board.textContent=kills.ravens+" – "+kills.falcons;teamStatus.textContent="YOUR TEAM: "+team.toUpperCase()+" · "+role.toUpperCase();$("ravens").classList.toggle("selected",team==="ravens");$("falcons").classList.toggle("selected",team==="falcons")}
+function chooseTeam(t){if(team===t)return;team=t;if(player){resetLocal();}if(socket&&socket.readyState===1)sendState();updateHud();syncBots()}
+$("ravens").onclick=()=>chooseTeam("ravens");$("falcons").onclick=()=>chooseTeam("falcons");$("restart").onclick=()=>{resetLocal();syncBots()};
+function sendState(){if(!socket||socket.readyState!==1||!player)return;socket.send(JSON.stringify({type:"state",x:player.x,y:player.y,face:player.face,attack:attackFlash>0,crouch:false,blocking:player.block,team:team,role:role,alive:player.alive}))}
+function connect(){try{socket=new WebSocket(WS_URL);net.textContent="Connecting…";socket.addEventListener("open",()=>{net.textContent="Online";sendState()});socket.addEventListener("message",ev=>{let p;try{p=JSON.parse(ev.data)}catch(e){return}
+if(p.type==="welcome"){if(p.player){team=p.player.team||team;role=p.player.role||"worker";resetLocal();player.id=p.player.id}remotes.clear();(p.players||[]).forEach(addRemote);updateHud();syncBots();updateRoster()}
+if(p.type==="roster"){remotes.clear();(p.players||[]).forEach(q=>{if(q.id!==p.id)addRemote(q);else{team=q.team||team;role=q.role||"worker";player.id=q.id}});updateHud();syncBots();updateRoster()}
+if(p.type==="join"||p.type==="state"){if(p.player)addRemote(p.player);updateRoster();syncBots()}
+if(p.type==="leave"){remotes.delete(p.id);updateRoster();syncBots()}
+});socket.addEventListener("close",()=>{net.textContent="Offline";remotes.clear();updateRoster();setTimeout(connect,2500)});socket.addEventListener("error",()=>{net.textContent="Connection issue"})}catch(e){net.textContent="Offline";setTimeout(connect,3500)}}
+function addRemote(p){if(!p||!p.id||p.id===player.id)return;const old=remotes.get(p.id);remotes.set(p.id,{...old,...p,targetX:Number(p.x)||0,targetY:Number(p.y)||0,attackPulse:!!p.attack&&!old?.attack})}
+function updateRoster(){const all=[...remotes.values()];roster.textContent="Players online: "+(all.length+1)+" · Ravens: "+(all.filter(p=>p.team==="ravens").length+(team==="ravens"?1:0))+" · Falcons: "+(all.filter(p=>p.team==="falcons").length+(team==="falcons"?1:0))+" · Bots fill remaining team places."}
+function syncBots(){const humans={ravens:remotes.size?0:0,falcons:0};humans[team]++;for(const p of remotes.values())if(p.team==="ravens"||p.team==="falcons")humans[p.team]++;const wanted={ravens:Math.max(0,5-humans.ravens),falcons:Math.max(0,5-humans.falcons)};for(const t of ["ravens","falcons"]){let group=bots.filter(b=>b.team===t);while(group.length>wanted[t]){const ix=bots.indexOf(group.pop());if(ix>=0)bots.splice(ix,1)}while(group.length<wanted[t]){const n=group.length,queen=humans[t]===0&&n===0;const b=makeBird(t==="ravens"?rand(35,210):rand(750,925),GROUND-38,t,queen?"queen":"worker");b.id="bot-"+t+"-"+n;bots.push(b);group.push(b)}}assignBotRoles(humans);updateRoster()}
+function assignBotRoles(humans){for(const t of ["ravens","falcons"]){const hasHumanQueen=[...remotes.values()].some(p=>p.team===t&&p.role==="queen")||(team===t&&role==="queen");const group=bots.filter(b=>b.team===t);group.forEach((b,i)=>b.role=(!hasHumanQueen&&i===0)?"queen":"worker")}}
+function targetFor(b){const foes=[];if(player.team!==b.team&&player.alive)foes.push(player);for(const p of remotes.values())if(p.team!==b.team&&p.alive!==false)foes.push(p);for(const q of bots)if(q.team!==b.team&&q.alive)foes.push(q);foes.sort((a,c)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(c.x-b.x,c.y-b.y));return foes[0]||null}
+function floorPhysics(b,oldY){b.ground=false;if(b.vy>=0){for(const p of platforms)if(oldY+b.h<=p.y+2&&b.y+b.h>=p.y&&b.x+b.w>p.x&&b.x<p.x+p.w){b.y=p.y-b.h;b.vy=0;b.ground=true;break}}if(b.y+b.h>=GROUND){b.y=GROUND-b.h;b.vy=0;b.ground=true}}
+function hit(attacker,target){if(!target||!target.alive||target.team===attacker.team)return;if(target.block&&target.face===-attacker.face){return}target.alive=false;if(target===player){life.textContent="0";if(role==="queen"){finish(target.team==="ravens"?"falcons":"ravens","YOUR QUEEN WAS KNOCKED OUT")}else{respawn=150}}else if(target.id&&remotes.has(target.id)){/* remote knockouts are resolved by that player's client */}else{score+=10;kills[attacker.team]++;scoreEl.textContent=score;board.textContent=kills.ravens+" – "+kills.falcons;target.respawn=120}}
+function attack(b){if(b.cooldown>0||!b.alive)return;b.cooldown=42;b.attack=13;const foes=[];if(b!==player&&player.team!==b.team&&player.alive)foes.push(player);for(const p of remotes.values())if(p.team!==b.team&&p.alive!==false)foes.push(p);for(const q of bots)if(q!==b&&q.team!==b.team&&q.alive)foes.push(q);const victim=foes.find(v=>Math.abs((v.x+v.w/2)-(b.x+b.w/2))<55&&Math.abs((v.y+v.h/2)-(b.y+b.h/2))<45&&Math.sign((v.x-b.x)||b.face)===b.face);if(victim)hit(b,victim)}
+function finish(winner,msg){if(matchOver)return;matchOver=true;matchMessage=msg+" · "+winner.toUpperCase()+" WIN";setTimeout(()=>{matchOver=false;resetLocal();syncBots()},3500)}
+function updatePlayer(){if(!player.alive)return;player.block=!!keys.shift;const dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);player.vx+=(dx*4.4-player.vx)*.24;if(dx)player.face=dx>0?1:-1;player.vy=Math.min(8,player.vy+.38);if((keys[" "]||keys.arrowup)&&!player.jumpHeld){player.vy=-8.8;player.ground=false;player.jumpHeld=true}if(!keys[" "]&&!keys.arrowup)player.jumpHeld=false;const oldY=player.y;player.x=clamp(player.x+player.vx,5,W-player.w-5);player.y=clamp(player.y+player.vy,42,GROUND-player.h);floorPhysics(player,oldY);if(player.cooldown>0)player.cooldown--;if(player.attack>0)player.attack--;if(attackFlash>0)attackFlash--;if(respawn>0){respawn--;if(respawn===0){player.alive=true;player.x=team==="ravens"?90:842;player.y=GROUND-player.h;player.vx=player.vy=0;life.textContent="1"}}}
+function updateBot(b){if(b.respawn>0){b.respawn--;if(b.respawn===0){b.alive=true;b.x=b.team==="ravens"?rand(30,210):rand(750,920);b.y=GROUND-b.h;b.vx=b.vy=0}return}if(!b.alive)return;const target=targetFor(b);b.block=false;if(target){const dx=target.x-b.x,dy=target.y-b.y;b.face=dx<0?-1:1;b.vx+=(clamp(dx*.07,-3.5,3.5)-b.vx)*.13;b.vy=clamp(b.vy*.86+clamp(dy*.018,-.22,.22),-5,6);if(Math.abs(dx)>75&&b.ground&&frame%50===0)b.vy=-7;if(Math.abs(dx)<76&&Math.abs(dy)<48){if(frame%95<24)b.block=true;else if(b.cooldown<=0)attack(b)}}else b.vx*=.9;const oldY=b.y;b.x=clamp(b.x+b.vx,5,W-b.w-5);b.y=clamp(b.y+b.vy,40,GROUND-b.h);floorPhysics(b,oldY);if(b.cooldown>0)b.cooldown--;if(b.attack>0)b.attack--}
+function drawBird(b,isYou){const raven=b.team==="ravens",body=raven?"#242b3c":"#aebdca",wing=raven?"#56617b":"#e4ebf0",x=b.x,y=b.y,f=b.face||1;ctx.save();ctx.fillStyle="#15263b44";ctx.beginPath();ctx.ellipse(x+14,y+37,17,4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(x+14,y+26,14,10,-.15,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(x+21,y+15,9,11,.15,0,Math.PI*2);ctx.fill();ctx.fillStyle=wing;ctx.beginPath();ctx.ellipse(x+12,y+26,11,6,Math.sin(frame*.16+x)*.2,0,Math.PI*2);ctx.fill();ctx.fillStyle="#e3a942";ctx.beginPath();ctx.moveTo(x+25,y+13);ctx.lineTo(x+25+f*11,y+17);ctx.lineTo(x+25,y+20);ctx.fill();ctx.fillStyle="white";ctx.beginPath();ctx.arc(x+23+f*3,y+11,2.5,0,Math.PI*2);ctx.fill();ctx.fillStyle="#18263b";ctx.beginPath();ctx.arc(x+24+f*3,y+11,1.2,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#c18c42";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+9,y+34);ctx.lineTo(x+9,y+38);ctx.lineTo(x+14,y+38);ctx.moveTo(x+20,y+34);ctx.lineTo(x+20,y+38);ctx.lineTo(x+24,y+38);ctx.stroke();if(b.block){ctx.strokeStyle="#ffe17a";ctx.lineWidth=3;ctx.beginPath();ctx.arc(x+14,y+22,25,f===1?-.9:Math.PI-.9,f===1?.9:Math.PI+.9);ctx.stroke()}if(b.attack>0){ctx.strokeStyle="#fff1a0";ctx.lineWidth=5;ctx.shadowColor="#ffdf6a";ctx.shadowBlur=12;ctx.beginPath();ctx.arc(x+14+f*13,y+22,18,f===1?-.9:Math.PI-.9,f===1?.9:Math.PI+.9);ctx.stroke()}if(b.role==="queen"){ctx.fillStyle="#ffd45c";ctx.strokeStyle="#74501b";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+12,y+5);ctx.lineTo(x+11,y-5);ctx.lineTo(x+17,y);ctx.lineTo(x+21,y-8);ctx.lineTo(x+25,y);ctx.lineTo(x+30,y-5);ctx.lineTo(x+29,y+5);ctx.closePath();ctx.fill();ctx.stroke()}ctx.restore();if(isYou||b.human){ctx.font="bold 11px system-ui";ctx.textAlign="center";ctx.lineWidth=3;ctx.strokeStyle="#14243a";ctx.fillStyle="#fff";const label=isYou?"YOU":(b.name||"PLAYER");ctx.strokeText(label,x+14,y-11);ctx.fillText(label,x+14,y-11)}}
+function draw(){const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#4ba8ec");sky.addColorStop(.7,"#c9edff");sky.addColorStop(1,"#f5dca7");ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);ctx.fillStyle="#86b6ac";ctx.beginPath();ctx.moveTo(0,320);ctx.lineTo(130,190);ctx.lineTo(270,320);ctx.lineTo(420,180);ctx.lineTo(600,320);ctx.lineTo(770,190);ctx.lineTo(960,320);ctx.fill();ctx.fillStyle="#70869a";ctx.fillRect(390,210,180,130);ctx.fillStyle="#a8bbc5";ctx.fillRect(410,185,40,155);ctx.fillRect(510,185,40,155);ctx.fillStyle="#536c83";ctx.beginPath();ctx.moveTo(400,190);ctx.lineTo(430,135);ctx.lineTo(460,190);ctx.fill();ctx.beginPath();ctx.moveTo(500,190);ctx.lineTo(530,135);ctx.lineTo(560,190);ctx.fill();ctx.fillStyle="#263f60";ctx.fillRect(0,0,W,42);ctx.font="900 18px system-ui";ctx.fillStyle="#d9e9ff";ctx.fillText("RAVENS",20,27);ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font="bold 13px system-ui";ctx.fillText("SKYFRONT ARENA",W/2,26);ctx.textAlign="right";ctx.fillStyle="#ffedc6";ctx.font="900 18px system-ui";ctx.fillText("FALCONS",W-20,27);ctx.textAlign="left";for(const p of platforms){ctx.fillStyle="#6c564b";ctx.fillRect(p.x,p.y+6,p.w,13);ctx.fillStyle="#c4a078";ctx.fillRect(p.x,p.y,p.w,10);ctx.fillStyle="#8ed36b";ctx.fillRect(p.x-2,p.y,p.w+4,4)}ctx.fillStyle="#4e9955";ctx.fillRect(0,GROUND,W,H-GROUND);ctx.fillStyle="#b5e77b";ctx.fillRect(0,GROUND,W,5);ctx.fillStyle="#1d314f";ctx.fillRect(12,52,190,30);ctx.fillRect(W-202,52,190,30);ctx.font="bold 13px system-ui";ctx.fillStyle="#c8e2ff";ctx.fillText("RAVEN BASE",22,72);ctx.textAlign="right";ctx.fillStyle="#ffe4ae";ctx.fillText("FALCON BASE",W-22,72);ctx.textAlign="left";for(const b of bots)if(b.alive)drawBird(b,false);for(const p of remotes.values()){const fake={...p,x:p.x,y:p.y,team:p.team,role:p.role||"worker",face:p.face||1,block:!!p.blocking,attack:p.attack?8:0,human:true,name:p.name};drawBird(fake,false)}if(player&&player.alive)drawBird(player,true);ctx.fillStyle="#14243acc";ctx.fillRect(12,H-32,220,22);ctx.font="bold 11px system-ui";ctx.fillStyle="#fff";ctx.fillText("SHIFT: BLOCK     J: STRIKE",21,H-17);if(matchOver){ctx.fillStyle="#071426bb";ctx.fillRect(0,0,W,H);ctx.textAlign="center";ctx.font="900 36px system-ui";ctx.fillStyle="#ffe18a";ctx.fillText(matchMessage,W/2,H/2);ctx.textAlign="left"}} 
+function loop(){frame++;if(!matchOver){updatePlayer();for(const b of bots)updateBot(b);if(player&&player.alive&&attackFlash>0){}if(socket&&socket.readyState===1&&frame-lastSent>3){sendState();lastSent=frame}for(const p of remotes.values()){if(p.targetX!==undefined){p.x+=(p.targetX-p.x)*.3;p.y+=(p.targetY-p.y)*.3}}}draw();requestAnimationFrame(loop)}
+window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();keys[k]=true;if([" ","arrowup","arrowleft","arrowright","shift"].includes(k))e.preventDefault();if(k==="j"&&player&&player.alive&&!matchOver){attack(player);attackFlash=10}});window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false});window.addEventListener("blur",()=>Object.keys(keys).forEach(k=>keys[k]=false));canvas.addEventListener("pointerdown",e=>{if(!player||!player.alive||matchOver)return;const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width;player.face=x>player.x+14?1:-1;attack(player);attackFlash=10});
+resetLocal();syncBots();connect();loop();
+})();
 </script>
 </body></html>
